@@ -443,6 +443,27 @@ textarea:focus, input[type=text]:focus, input[type=search]:focus{outline:none; b
 .workorder-body h4{margin:10px 0 4px;font-size:13.5px;font-weight:700;color:var(--ink)}
 .workorder-body h4:first-child{margin-top:0}
 .wo-quote{margin:4px 0 10px;padding:9px 12px;border-radius:11px;background:#fbf3ea;border-left:3px solid #c9855a;font-size:13.8px;line-height:1.7;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+/* 求职通关地图（项目任务） */
+.track{margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.track.done{background:var(--green-soft);border-color:#bfe0cc}
+.track-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.track-name{font-weight:700;font-size:14px;color:var(--ink)}
+.track-desc{font-size:12.5px;color:var(--ink-3);margin:2px 0 7px;line-height:1.6}
+.track-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.track-chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;font-size:12.8px;line-height:1.45;color:var(--ink-2);padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);cursor:pointer;transition:all .13s}
+.track-chip:hover{border-color:var(--blue-2);box-shadow:0 6px 16px -12px rgba(27,36,51,.4)}
+.track-chip b{font-size:13px;color:var(--ink);font-family:var(--serif)}
+.track-chip .tc-title{font-weight:600;font-size:12.8px;color:var(--ink);line-height:1.45;word-break:break-word}
+.track-chip i{font-style:normal;font-size:11px;color:var(--ink-3)}
+.track-chip.pass{background:#f1faf4;border-color:#bfe0cc}
+.track-chip.pass b{color:var(--green)}
+.track-chip.redo{border-color:#ecc7bb}
+.track-chip.redo b{color:var(--rust)}
+.track-chip.doing{border-color:#efdcae}
+.track-chip.doing b{color:var(--amber)}
+.track-chip.lock{opacity:.62}
+.track-foot{margin-top:8px;font-size:12.8px;line-height:1.6;color:var(--ink-2)}
+.track-foot b{color:var(--ink)}
 @keyframes bubbleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .bubble-row.fresh .bubble{animation:bubbleIn .28s ease both}
 .bubble-row.fresh .bubble-ava{animation:bubbleIn .28s ease both}
@@ -528,6 +549,7 @@ textarea:focus, input[type=text]:focus, input[type=search]:focus{outline:none; b
   .workorder-meta div:last-child{border-bottom:none}
   .workorder-head{padding:10px 12px}
   .workorder-body{padding:11px 12px 12px}
+  .track-chips{grid-template-columns:1fr}
   .boss-back h2{font-size:16px; min-width:0; flex:1 1 100%; order:-1}
   .foot{font-size:12px}
 }
@@ -1702,6 +1724,11 @@ let bossCfg = loadBossCfg();
 function saveBossCfg(){ try{ localStorage.setItem(BOSS_KEY, JSON.stringify(bossCfg)); }catch(e){} }
 const BOSS_DIMS = [ { k: 'A', n: '问题定义' }, { k: 'B', n: '方案与取舍' }, { k: 'C', n: '评测与数据' }, { k: 'D', n: '成本与风险' }, { k: 'E', n: '表达与协作' } ];
 const NPC_NAMES = ['老板', '带教', '算法', '研发', '设计', '运营', '客服', '用户'];
+/* 求职两条线：做到哪条线，对应能投哪类岗位 */
+const BOSS_TRACKS = [
+  { key: 'intern', icon: '🎒', name: '应聘实习', desc: '投「AI 产品经理实习生」前做出这 3 个项目，写进简历和作品集', ids: ['P0', 'P1', 'P2'], doneText: '可以拿这 3 个项目去投实习岗' },
+  { key: 'full', icon: '💼', name: '校招 / 正式入职', desc: '拿校招 offer、正式进入公司前做出这 3 个项目（P5 是加分项）', ids: ['P3', 'P4', 'P5'], doneText: '作品集完整，可以投校招 / 正式岗' }
+];
 let bossStatus = { state: 'unknown', text: '', version: '' };
 let bossStatusCalling = false;
 const bossBusy = { taskId: null, kind: '', npc: '' };
@@ -1882,15 +1909,25 @@ async function bossOpen(id){
   if(bossBusy.taskId) return;
   bossBusy.taskId = id; bossBusy.kind = 'open'; bossBusy.npc = '老板';
   renderBoss();
-  const prompt = bossKitText() + '\n\n' + bossDefText(def) + '\n\n' + bossStateText() + '\n\n' +
-    '现在要模拟真实职场里的「老板派活」：老板在即时通讯（飞书 / 微信）上把这张任务卡正式派给新人。不要像问答机器人，也不要复述任务卡；要像真老板一样连发几条消息把活派下去。\n' +
-    '要求：\n' +
-    '1. 输出 3–4 条消息，每条消息单独成段，消息之间用单独一行「@@@」分隔；每条 1–3 句，口语化、有老板的架子，像手机上打字；\n' +
-    '2. 第 1 条：直接派活——叫住新人、说要做什么、为什么现在做、最晚什么时候要（结合任务卡的「建议用时」和场景给出具体时间点，例如「明早 10 点前」「今晚下班前」放到我桌上）；\n' +
-    '3. 第 2 条：补充你的要求、你最看重的点、手上有哪些资料 / 该找谁对接、你要的交付物和什么样算过关（用你自己的话说，别照抄清单）；\n' +
-    '4. 第 3 条：老板式的追问、施压或期望（例如「先给我个思路」「做完发我，别憋大招」「有问题现在问，别做到一半才说」「别给我写一堆正确的废话」）；\n' +
-    '5. 第 4 条（可选）：临时想起的补充或提醒（比如抄送给谁、别动哪块、之前谁踩过什么坑），没有就不写；\n' +
-    '6. 不要出现「任务卡」「评分」「交付物清单」「建议用时」这类系统词；不要写成长文；只输出消息正文和分隔线 @@@。';
+  const isProj = def.kind === 'project';
+  const askPrompt = isProj
+    ? '现在要模拟真实职场里的「老板派项目」：老板在即时通讯（飞书 / 微信）上把一个项目正式立项、交给新人负责。不要像问答机器人，也不要复述任务卡；要像真老板一样连发几条消息把项目交下去。\n' +
+      '要求：\n' +
+      '1. 输出 3–4 条消息，每条消息单独成段，消息之间用单独一行「@@@」分隔；每条 1–3 句，口语化、有老板的架子，像手机上打字；\n' +
+      '2. 第 1 条：宣布把「' + def.title + '」这个项目交给他——为什么现在要做（跟他要拿出手的作品集 / 简历项目有关，也跟业务有关）、周期多长、什么时候要看第一版；\n' +
+      '3. 第 2 条：项目的目标和你真正要的产出、什么样算做完、什么样算过关（用你自己的话说，别照抄清单）；\n' +
+      '4. 第 3 条：你能给的资源和边界（可以找谁、能给什么、不做什么、你最怕什么）以及老板式的施压或追问（例如「先给我一页立项说明」「做完发我链接，别只给我一份文档」）；\n' +
+      '5. 第 4 条（可选）：临时想起的提醒或下一阶段的安排，没有就不写；\n' +
+      '6. 不要出现「任务卡」「评分」「交付物清单」这类系统词；不要写成长文；只输出消息正文和分隔线 @@@。'
+    : '现在要模拟真实职场里的「老板派活」：老板在即时通讯（飞书 / 微信）上把这张任务卡正式派给新人。不要像问答机器人，也不要复述任务卡；要像真老板一样连发几条消息把活派下去。\n' +
+      '要求：\n' +
+      '1. 输出 3–4 条消息，每条消息单独成段，消息之间用单独一行「@@@」分隔；每条 1–3 句，口语化、有老板的架子，像手机上打字；\n' +
+      '2. 第 1 条：直接派活——叫住新人、说要做什么、为什么现在做、最晚什么时候要（结合任务卡的「建议用时」和场景给出具体时间点，例如「明早 10 点前」「今晚下班前」放到我桌上）；\n' +
+      '3. 第 2 条：补充你的要求、你最看重的点、手上有哪些资料 / 该找谁对接、你要的交付物和什么样算过关（用你自己的话说，别照抄清单）；\n' +
+      '4. 第 3 条：老板式的追问、施压或期望（例如「先给我个思路」「做完发我，别憋大招」「有问题现在问，别做到一半才说」「别给我写一堆正确的废话」）；\n' +
+      '5. 第 4 条（可选）：临时想起的补充或提醒（比如抄送给谁、别动哪块、之前谁踩过什么坑），没有就不写；\n' +
+      '6. 不要出现「任务卡」「评分」「交付物清单」「建议用时」这类系统词；不要写成长文；只输出消息正文和分隔线 @@@。';
+  const prompt = bossKitText() + '\n\n' + bossDefText(def) + '\n\n' + bossStateText() + '\n\n' + askPrompt;
   const res = await bossCall({ mode: 'open', system: bossPersona('老板'), prompt: prompt });
   bossBusy.taskId = null; bossBusy.kind = ''; bossBusy.npc = '';
   let parts = [];
@@ -2092,12 +2129,37 @@ function gradeCardHtml(g, attempt){
   h += '</div>';
   return h;
 }
+function bossRoadmapHtml(){
+  const all = allSimTasks();
+  const byId = {};
+  all.forEach(function(t){ if(t.kind === 'project') byId[t.id] = t; });
+  let h = '<div class="workorder boss-map" style="margin-top:14px"><div class="workorder-head"><h4>🎯 求职通关地图</h4><span class="wo-no">做什么项目 → 能投什么岗</span><span class="wo-urg" style="margin-left:auto">简历项目 · 作品集</span></div><div class="workorder-body">';
+  h += '<p class="hint" style="margin:0 0 4px">项目任务不只是练习：<b>通过（老板打分 ≥13 分且 A、C 达标）的项目就是你的简历项目 / 作品集</b>。按下面两条线做，做到哪条线就对应能投哪类岗位（每个项目通过后解锁下一个）：</p>';
+  BOSS_TRACKS.forEach(function(tr){
+    const ids = tr.ids.filter(function(id){ return byId[id]; });
+    const done = ids.filter(function(id){ return simStatus(id) === 'passed'; });
+    const todo = ids.filter(function(id){ return simStatus(id) !== 'passed'; });
+    h += '<div class="track' + (todo.length ? '' : ' done') + '"><div class="track-head"><span class="track-name">' + tr.icon + ' ' + esc(tr.name) + '</span><span class="bpill ' + (todo.length ? 'doing' : 'pass') + '">' + done.length + ' / ' + ids.length + (todo.length ? '' : ' · 已达成 ✅') + '</span></div>';
+    h += '<div class="track-desc">' + esc(tr.desc) + '</div><div class="track-chips">';
+    ids.forEach(function(id){
+      const t = byId[id]; const st = simStatus(id); const locked = !simUnlocked(id);
+      const cls = st === 'passed' ? ' pass' : (st === 'redo' ? ' redo' : (locked ? ' lock' : (st === 'doing' ? ' doing' : '')));
+      const mark = st === 'passed' ? '✅ ' : (locked ? '🔒 ' : '');
+      h += '<button type="button" class="track-chip' + cls + '" data-action="boss-open" data-id="' + esc(id) + '" title="' + esc(t.level || '') + '"><b>' + mark + esc(id) + '</b><span class="tc-title">' + esc(t.title) + '</span><i>' + esc(t.level || '') + ' · ' + esc(t.time || '') + '</i></button>';
+    });
+    h += '</div>';
+    h += '<div class="track-foot">' + (todo.length ? '还差：<b>' + esc(todo.join('、')) + '</b>　全部通过后 → ' + esc(tr.doneText) : '这条线已完成 → ' + esc(tr.doneText) + ' ✅') + '</div></div>';
+  });
+  h += '<p class="hint" style="margin:8px 0 0">小提示：项目卡点开后，老板会像真实职场立项一样连发消息把项目交给你（背景、周期、目标、验收、资源）；写完把成果提交给老板审核，≥13 分即通过。</p>';
+  h += '</div></div>';
+  return h;
+}
 function renderBossList(kind){
   const all = allSimTasks();
   const s = getSim();
   let html = '';
-  if(kind === 'project') html += '<div class="boss-note" style="margin-top:14px">这些是老板派给你做的<b>项目任务</b>（从易到难，P0 → P5）：每通过一个解锁下一个，P5 随时可做。做完的项目就是你的简历项目和作品集。</div>';
-  else html += '<div class="boss-note" style="margin-top:14px">这是老板按「入职 0–90 天」给你派的 <b>' + all.filter(function(t){ return t.kind !== 'project'; }).length + ' 张日常工作任务卡</b>：每通过一张解锁下一张。点开任务卡，老板会像真实职场一样连发几条消息把活派给你（配一张派工单：派发人、期望完成、交付物、验收标准）；写完交付物提交给老板审核打分，也可以随时找同事沟通。</div>';
+  if(kind === 'project') html += bossRoadmapHtml();
+  else html += '<div class="boss-note" style="margin-top:14px">这是老板按「入职 0–90 天」给你派的 <b>' + all.filter(function(t){ return t.kind !== 'project'; }).length + ' 张日常工作任务卡</b>：每通过一张解锁下一张。点开任务卡，老板会像真实职场一样连发几条消息把活派给你（配一张派工单：派发人、期望完成、交付物、验收标准）；写完交付物提交给老板审核打分，也可以随时找同事沟通。<br><button class="btn sm" type="button" data-action="boss-tab" data-tab="projects" style="margin-top:6px">🎯 应聘实习 / 正式入职要做的项目任务（P0–P5）→</button></div>';
   (SIM.stages || []).forEach(function(st){
     const items = (kind === 'project') ? all.filter(function(t){ return t.kind === 'project' && t.stage === st.n; }) : all.filter(function(t){ return t.kind !== 'project' && t.stage === st.n; });
     if(!items.length) return;

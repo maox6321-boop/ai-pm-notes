@@ -510,37 +510,100 @@ function save(immediate){
 const SYNC_KEY = 'ai-pm-sync:v1';
 const CLOUD = { owner: 'maox6321-boop', repo: 'ai-pm-notes-data', path: 'data.json' };
 const SYNC_POLL_MS = 5000;
+/* 令牌清洗：去掉零宽字符、引号、换行等；如果整段粘贴里混了别的文字，自动把令牌那一段抠出来 */
+function extractToken(t){
+  let s = String(t == null ? '' : t).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+  const m = s.match(/(?:ghp_|github_pat_|gh[ousr]_)[A-Za-z0-9_]+/);
+  if(m) return m[0];
+  return s.replace(/\s+/g, '');
+}
+function tokenLooksValid(t){ return /^(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[ousr]_[A-Za-z0-9]{20,})$/.test(t); }
 function loadSyncCfg(){
   try{
     const o = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
-    return { token: (o && typeof o.token === 'string') ? o.token : '' };
+    const tk = (o && typeof o.token === 'string') ? extractToken(o.token) : '';
+    return { token: tokenLooksValid(tk) ? tk : '' };
   }catch(e){ return { token: '' }; }
 }
 let syncCfg = loadSyncCfg();
 function saveSyncCfg(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); }catch(e){} }
 let syncApplying = false; /* 应用远端合并结果时不触发上传 */
-const syncState = { busy:false, err:'', errCode:'', lastOk:0, etag:null, remoteSha:null, remoteDb:null, running:null, pending:false, force:false, pushTimer:null, timer:null, retryTimer:null };
+const syncState = { busy:false, err:'', errCode:'', errDetail:'', lastOk:0, etag:null, remoteSha:null, remoteDb:null, running:null, pending:false, force:false, pushTimer:null, timer:null, retryTimer:null };
 
 function syncErr(code, msg){ const e = new Error(msg); e.code = code; e.userMsg = msg; return e; }
 function hhmmss(ts){ const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
 function cloudApiUrl(){ return 'https://api.github.com/repos/' + CLOUD.owner + '/' + CLOUD.repo + '/contents/' + CLOUD.path; }
 function cloudHeaders(token){ return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; }
 
+/* 桌面程序（pywebview）里，云同步请求交给 Python 后端去发：不走 WebView2 的网络栈，绕开代理/证书这类兼容问题。
+   网页版（手机）没有这个桥，直接用浏览器 fetch（GitHub API 支持跨域）。 */
+let bridgeState = 0; /* 0 未知，1 有桌面桥，-1 没有 */
+function cloudBridge(){
+  return (window.pywebview && window.pywebview.api && typeof window.pywebview.api.cloud_request === 'function') ? window.pywebview.api : null;
+}
+function getCloudBridge(){
+  const b = cloudBridge();
+  if(b){ bridgeState = 1; return Promise.resolve(b); }
+  if(bridgeState !== 0) return Promise.resolve(null);
+  if(!(location.protocol === 'file:' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname))){ bridgeState = -1; return Promise.resolve(null); }
+  /* 桌面程序刚打开时桥可能还没注入，等最多 1.5 秒 */
+  return new Promise(function(resolve){
+    const t0 = Date.now();
+    (function poll(){
+      const bb = cloudBridge();
+      if(bb){ bridgeState = 1; return resolve(bb); }
+      if(Date.now() - t0 > 1500){ bridgeState = -1; return resolve(null); }
+      setTimeout(poll, 50);
+    })();
+  });
+}
+async function cloudHttp(method, url, headers, bodyText){
+  const bridge = await getCloudBridge();
+  if(bridge){
+    let res;
+    try{ res = await bridge.cloud_request(method, url, headers, bodyText == null ? '' : bodyText); }
+    catch(e){
+      const err = syncErr('net', '网络连不上 GitHub');
+      err.detail = String((e && e.message) || e || '').slice(0, 140);
+      throw err;
+    }
+    if(!res || !res.ok){
+      const err = syncErr('net', '网络连不上 GitHub');
+      err.detail = String((res && res.error) || '桌面后端请求失败').slice(0, 140);
+      throw err;
+    }
+    const rh = res.headers || {};
+    return { status: res.status, text: res.text || '', header: function(n){
+      const want = String(n).toLowerCase();
+      for(const k in rh){ if(Object.prototype.hasOwnProperty.call(rh, k) && k.toLowerCase() === want) return rh[k]; }
+      return null;
+    }};
+  }
+  let r;
+  try{ r = await fetch(url, { method: method, headers: headers, body: bodyText == null ? undefined : bodyText, cache: 'no-store' }); }
+  catch(e){
+    const err = syncErr('net', '网络连不上 GitHub');
+    err.detail = String((e && (e.name + ': ' + e.message)) || e || '').slice(0, 140);
+    throw err;
+  }
+  let text = '';
+  try{ text = await r.text(); }catch(e){}
+  return { status: r.status, text: text, header: function(n){ return r.headers.get(n); } };
+}
+
 async function ghGetRemote(token){
   const headers = cloudHeaders(token);
   if(syncState.etag && syncState.remoteDb) headers['If-None-Match'] = syncState.etag;
-  let res;
-  try{ res = await fetch(cloudApiUrl(), { method: 'GET', headers: headers, cache: 'no-store' }); }
-  catch(e){ throw syncErr('net', '网络连不上 GitHub，将自动重试'); }
+  const res = await cloudHttp('GET', cloudApiUrl(), headers, null);
   if(res.status === 304) return { notModified: true };
   if(res.status === 401) throw syncErr('auth', 'GitHub 令牌无效、过期或已被撤销，请重新生成后粘贴');
   if(res.status === 403) throw syncErr('perm', 'GitHub 拒绝访问：令牌缺少 repo 权限，或请求太频繁');
   if(res.status === 404) throw syncErr('norepo', '找不到云同步仓库 ' + CLOUD.repo + '（确认它已创建，且令牌勾选了 repo）');
-  if(!res.ok) throw syncErr('http', 'GitHub 返回错误 ' + res.status + '，将自动重试');
-  const etag = res.headers.get('ETag');
+  if(res.status < 200 || res.status >= 300) throw syncErr('http', 'GitHub 返回错误 ' + res.status + '，将自动重试');
+  const etag = res.header('ETag');
   if(etag) syncState.etag = etag;
   let j;
-  try{ j = await res.json(); }catch(e){ throw syncErr('parse', '云端数据读取失败，将自动重试'); }
+  try{ j = JSON.parse(res.text); }catch(e){ throw syncErr('parse', '云端数据读取失败，将自动重试'); }
   let doc = null;
   try{
     const b64 = String(j.content || '').replace(/\s+/g, '');
@@ -561,15 +624,13 @@ async function ghPutRemote(token, doc, sha){
   const body = { message: '同步笔记 ' + new Date().toISOString().replace('T', ' ').slice(0, 19) + 'Z', content: btoa(bin) };
   if(sha) body.sha = sha;
   const headers = cloudHeaders(token); headers['Content-Type'] = 'application/json';
-  let res;
-  try{ res = await fetch(cloudApiUrl(), { method: 'PUT', headers: headers, body: JSON.stringify(body) }); }
-  catch(e){ throw syncErr('net', '网络连不上 GitHub，将自动重试'); }
+  const res = await cloudHttp('PUT', cloudApiUrl(), headers, JSON.stringify(body));
   if(res.status === 409 || res.status === 422){ const e = syncErr('conflict', '云端刚被另一台设备更新，正在重新合并'); e.conflict = true; throw e; }
   if(res.status === 401) throw syncErr('auth', 'GitHub 令牌无效、过期或已被撤销，请重新生成后粘贴');
   if(res.status === 403) throw syncErr('perm', 'GitHub 拒绝写入：令牌缺少 repo 权限，或请求太频繁');
-  if(!res.ok) throw syncErr('http', '上传失败（' + res.status + '），将自动重试');
+  if(res.status < 200 || res.status >= 300) throw syncErr('http', '上传失败（' + res.status + '），将自动重试');
   let j = null;
-  try{ j = await res.json(); }catch(e){}
+  try{ j = JSON.parse(res.text); }catch(e){}
   return (j && j.content && j.content.sha) || null;
 }
 
@@ -721,10 +782,11 @@ function cloudReconcile(){
           syncState.remoteSha = rsha;
         }
       }
-      syncState.err = ''; syncState.errCode = ''; syncState.lastOk = Date.now();
+      syncState.err = ''; syncState.errCode = ''; syncState.errDetail = ''; syncState.lastOk = Date.now();
     }catch(e){
       syncState.err = (e && e.userMsg) || '网络异常，将自动重试';
       syncState.errCode = (e && e.code) || 'net';
+      syncState.errDetail = (e && e.detail) ? String(e.detail).slice(0, 140) : '';
       if(e && e.conflict){ syncState.pending = true; retrySoon = true; syncState.etag = null; }
     }finally{
       syncState.busy = false;
@@ -750,7 +812,8 @@ function cloudStatusText(){
   if(!syncCfg.token) return '未开启';
   if(syncState.err){
     const hard = /^(auth|perm|norepo|parse)$/.test(syncState.errCode);
-    return '同步失败：' + syncState.err + (hard ? '' : '（会自动重试）');
+    const detail = syncState.errDetail ? '（' + syncState.errDetail + '）' : '';
+    return '同步失败：' + syncState.err + detail + (hard ? '' : ' · 会自动重试');
   }
   if(syncState.busy) return '同步中…';
   if(syncState.lastOk) return '已开启 · 最近同步 ' + hhmmss(syncState.lastOk) + ' · 每 ' + Math.round(SYNC_POLL_MS / 1000) + ' 秒自动检查';
@@ -761,7 +824,7 @@ function updateCloudStatus(){
   if(btn){
     btn.classList.toggle('sync-on', !!syncCfg.token && !syncState.err);
     btn.classList.toggle('sync-err', !!syncCfg.token && !!syncState.err);
-    btn.title = !syncCfg.token ? '手机 ⇄ 电脑同步：云同步 / 手动复制' : (syncState.err ? '云同步出错：' + syncState.err : '云同步已开启' + (syncState.lastOk ? ' · 最近同步 ' + hhmmss(syncState.lastOk) : ''));
+    btn.title = !syncCfg.token ? '手机 ⇄ 电脑同步：云同步 / 手动复制' : (syncState.err ? '云同步出错：' + syncState.err + (syncState.errDetail ? '（' + syncState.errDetail + '）' : '') : '云同步已开启' + (syncState.lastOk ? ' · 最近同步 ' + hhmmss(syncState.lastOk) : ''));
   }
   const dot = $('#cloudDot'), st = $('#cloudStatus'), wrap = $('#cloudStatusWrap');
   if(!dot || !st) return;
@@ -789,10 +852,11 @@ function refreshCloudBox(){
   updateCloudStatus();
 }
 function connectCloud(token){
-  token = String(token || '').trim();
+  token = extractToken(token);
   if(!token){ toast('先把 GitHub 令牌粘贴进来'); return; }
+  if(!tokenLooksValid(token)){ toast('这不像 GitHub 令牌：应以 ghp_ 或 github_pat_ 开头，请重新从 GitHub 复制'); return; }
   syncCfg.token = token; saveSyncCfg();
-  syncState.err = ''; syncState.errCode = ''; syncState.etag = null; syncState.remoteSha = null; syncState.remoteDb = null; syncState.lastOk = 0; syncState.force = false; syncState.pending = false;
+  syncState.err = ''; syncState.errCode = ''; syncState.errDetail = ''; syncState.etag = null; syncState.remoteSha = null; syncState.remoteDb = null; syncState.lastOk = 0; syncState.force = false; syncState.pending = false;
   refreshCloudBox();
   startCloudTimer();
   cloudReconcile().then(function(){
@@ -806,7 +870,7 @@ function disconnectCloud(){
   if(syncState.timer){ clearInterval(syncState.timer); syncState.timer = null; }
   if(syncState.pushTimer){ clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
   if(syncState.retryTimer){ clearTimeout(syncState.retryTimer); syncState.retryTimer = null; }
-  syncState.err = ''; syncState.errCode = ''; syncState.etag = null; syncState.remoteSha = null; syncState.remoteDb = null; syncState.lastOk = 0; syncState.pending = false; syncState.force = false;
+  syncState.err = ''; syncState.errCode = ''; syncState.errDetail = ''; syncState.etag = null; syncState.remoteSha = null; syncState.remoteDb = null; syncState.lastOk = 0; syncState.pending = false; syncState.force = false;
   updateCloudStatus(); refreshCloudBox();
   toast('已在这台设备关闭云同步（云端和其他设备不受影响）');
 }
@@ -830,11 +894,12 @@ function startCloudSync(){
   try{
     const m = (location.hash || '').match(/(?:^#|&)sync=([^&]+)/);
     if(m){
-      const tk = decodeURIComponent(m[1]).trim();
-      if(tk){
-        syncCfg.token = tk; saveSyncCfg();
-        try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ location.hash = ''; }
-      }
+      let raw = m[1];
+      try{ raw = decodeURIComponent(raw); }catch(e){}
+      const tk = extractToken(raw);
+      try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ location.hash = ''; }
+      if(tokenLooksValid(tk)){ syncCfg.token = tk; saveSyncCfg(); }
+      else if(raw.trim()){ setTimeout(function(){ toast('同步链接里的令牌格式不对，请重新打开完整链接'); }, 600); }
     }
   }catch(e){}
   if(!syncCfg.token){ updateCloudStatus(); return; }
@@ -846,6 +911,7 @@ document.addEventListener('visibilitychange', function(){
 });
 window.addEventListener('online', function(){ if(syncCfg.token) cloudReconcile(); });
 window.addEventListener('focus', function(){ if(syncCfg.token) cloudReconcile(); });
+window.addEventListener('pywebviewready', function(){ if(syncCfg.token) cloudReconcile(); });
 
 /* ---------- state ---------- */
 const ui = {
@@ -1864,7 +1930,7 @@ function showSyncDialog(){
       if(!tk){ toast('先把 GitHub 令牌粘贴进来'); if(ta) ta.focus(); return; }
       connectCloud(tk);
     } else if(b.id === 'cloudNow'){
-      syncState.err = ''; syncState.errCode = ''; syncState.etag = null;
+      syncState.err = ''; syncState.errCode = ''; syncState.errDetail = ''; syncState.etag = null;
       cloudReconcile().then(function(){
         updateCloudStatus();
         toast(syncState.err ? '同步失败：' + syncState.err : '已同步 · ' + hhmmss(syncState.lastOk));

@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1b3055">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AI学习笔记">
+<meta name="format-detection" content="telephone=no">
+<title>AI 产品经理 · 学习笔记</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f4f1ea; --bg-2:#ece7db;
+  --surface:#fffdf9; --surface-2:#faf7f1;
+  --ink:#1b2433; --ink-2:#4b5565; --ink-3:#8891a0;
+  --line:#e4ddd0; --line-2:#d6cebe;
+  --blue:#1f3a68; --blue-2:#2c4f8c; --blue-soft:#e7edf7;
+  --rust:#c4502a; --rust-soft:#f9e9e1;
+  --green:#1e7a4f; --green-soft:#e1f2e8;
+  --amber:#96600a; --amber-soft:#fbf0d5;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(27,36,51,.04), 0 10px 30px -18px rgba(27,36,51,.20);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --serif:Georgia,"Times New Roman","Songti SC","STZhongsong","SimSun",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); font-family:var(--font); font-size:15.5px; line-height:1.65;
+  background:
+    radial-gradient(1100px 480px at 88% -8%, rgba(196,80,42,.09), transparent 60%),
+    radial-gradient(900px 480px at -8% 0%, rgba(31,58,104,.11), transparent 55%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:rgba(31,58,104,.12);
+}
+.app{max-width:1040px; margin:0 auto; padding:calc(26px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px))}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:12px}
+.mark{width:44px; height:44px; border-radius:13px; display:grid; place-items:center; flex:none;
+  background:linear-gradient(140deg,#1c3259,#2f548f); color:#fff; font-family:var(--serif); font-weight:700; font-size:19px;
+  letter-spacing:.02em; box-shadow:0 10px 20px -10px rgba(31,58,104,.7)}
+.brand h1{margin:0; font-size:19px; font-weight:700; letter-spacing:.02em; line-height:1.3}
+.tagline{margin:1px 0 0; font-size:12.5px; color:var(--ink-3); letter-spacing:.04em}
+.top-actions{display:flex; gap:6px; flex-wrap:wrap}
+
+/* ---------- buttons & inputs ---------- */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; border-radius:10px;
+  border:1px solid var(--line-2); background:#fff; color:var(--ink-2); font:inherit; font-size:13.5px; font-weight:600;
+  cursor:pointer; transition:all .15s ease; white-space:nowrap}
+.btn:hover{border-color:var(--ink-3); color:var(--ink)}
+.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff}
+.btn.primary:hover{background:var(--blue-2); border-color:var(--blue-2); color:#fff}
+.btn.ghost{background:transparent; border-color:transparent; color:var(--ink-2)}
+.btn.ghost:hover{background:rgba(27,36,51,.07); color:var(--ink)}
+.btn.sm{padding:4px 10px; font-size:12.5px; border-radius:8px}
+.btn.danger{color:#b3361a}
+.btn.danger:hover{background:var(--rust-soft); color:#a12e15; border-color:transparent}
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{outline:2px solid var(--blue-2); outline-offset:2px}
+
+textarea, input[type=text], input[type=search]{
+  width:100%; font:inherit; font-size:14.5px; line-height:1.65; color:var(--ink);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:11px 13px;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+}
+textarea{resize:vertical; min-height:62px; display:block}
+textarea::placeholder, input::placeholder{color:#a3abb8}
+textarea:focus, input[type=text]:focus, input[type=search]:focus{outline:none; border-color:var(--blue-2); background:#fff; box-shadow:0 0 0 3px rgba(44,79,140,.12)}
+
+/* ---------- overview ---------- */
+.overview{display:grid; grid-template-columns:1.5fr 1fr 1fr 1.25fr; gap:12px; margin:22px 0 18px}
+.tile{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 16px 14px; box-shadow:var(--shadow)}
+.tile-label{font-size:11.5px; letter-spacing:.1em; color:var(--ink-3); font-weight:700}
+.tile-value{font-family:var(--serif); font-size:29px; font-weight:700; line-height:1.2; margin-top:2px; color:var(--ink); white-space:nowrap}
+.tile-value span{font-family:var(--font); font-size:12.5px; font-weight:500; color:var(--ink-3); margin-left:2px}
+.tile-sub{font-size:12px; color:var(--ink-3); margin-top:1px}
+.bar{height:6px; border-radius:99px; background:var(--bg-2); margin-top:9px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--rust),#e2835a); transition:width .45s ease}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex; gap:4px; padding:5px; border-radius:14px; background:rgba(27,36,51,.07); margin:0 0 20px;
+  width:max-content; max-width:100%; overflow-x:auto}
+.tab{border:0; background:transparent; padding:8px 16px; border-radius:10px; font:inherit; font-size:14px; font-weight:600;
+  color:var(--ink-2); cursor:pointer; white-space:nowrap; transition:all .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:#fff; color:var(--blue); box-shadow:0 1px 4px rgba(27,36,51,.12)}
+
+/* ---------- day card ---------- */
+.daycard{position:relative; overflow:hidden; color:#fff; border-radius:20px; padding:24px 26px 22px;
+  background:linear-gradient(135deg,#1b3055 0%,#24406f 55%,#2b4c83 100%);
+  box-shadow:0 22px 44px -26px rgba(27,48,85,.75)}
+.daycard::after{content:""; position:absolute; right:-70px; top:-90px; width:280px; height:280px; border-radius:50%;
+  background:radial-gradient(circle, rgba(226,131,90,.38), transparent 65%); pointer-events:none}
+.daycard > *{position:relative; z-index:1}
+.dc-top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap}
+.dc-id{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.dc-num{font-family:var(--serif); font-size:46px; font-weight:700; line-height:1; letter-spacing:.02em}
+.dc-date{font-size:15px; font-weight:600; color:rgba(255,255,255,.95)}
+.dc-week{font-size:13px; color:rgba(255,255,255,.7); margin-top:2px}
+.dc-nav{display:flex; align-items:center; gap:8px}
+.icon-btn{width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.08);
+  color:#fff; font-size:16px; line-height:1; cursor:pointer; transition:background .15s}
+.icon-btn:hover:not(:disabled){background:rgba(255,255,255,.2)}
+.icon-btn:disabled{opacity:.3; cursor:default}
+.icon-btn:focus-visible{outline-color:#fff}
+.chip-btn{padding:6px 12px; border-radius:99px; border:1px solid rgba(255,255,255,.28); background:transparent; color:#fff;
+  font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; transition:background .15s}
+.chip-btn:hover{background:rgba(255,255,255,.14)}
+.dc-badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.badge{font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.15); color:rgba(255,255,255,.94)}
+.badge.warm{background:rgba(226,131,90,.3); border-color:rgba(226,131,90,.55)}
+.dc-task{margin-top:16px; display:flex; flex-direction:column; gap:13px; padding:16px 18px; border-radius:14px;
+  background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.11)}
+.task-row{display:flex; gap:14px; align-items:flex-start}
+.task-tag{flex:none; width:62px; display:flex; flex-direction:column; align-items:center; padding:6px 0; border-radius:10px;
+  background:rgba(255,255,255,.13); font-weight:700; font-size:15px; line-height:1.25; text-align:center}
+.task-tag small{font-size:10px; font-weight:500; color:rgba(255,255,255,.62); letter-spacing:.02em}
+.task-row p{margin:0; font-size:14.8px; line-height:1.72; color:rgba(255,255,255,.95)}
+.dc-output{display:flex; gap:10px; align-items:center; font-size:13.5px; color:#ffe0cf; padding-top:11px; border-top:1px dashed rgba(255,255,255,.18)}
+.dc-output span{flex:none; font-size:11px; font-weight:700; padding:2px 9px; border-radius:99px; background:rgba(226,131,90,.42); color:#fff}
+.dc-foot{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:18px}
+.checkin{display:inline-flex; align-items:center; gap:10px; padding:9px 18px 9px 11px; border:0; border-radius:99px; cursor:pointer;
+  background:#fff; color:var(--blue); font:inherit; font-size:14.5px; font-weight:700; transition:transform .15s, background .15s;
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.55)}
+.checkin:hover{transform:translateY(-1px)}
+.checkin-box{width:22px; height:22px; border-radius:50%; border:2px solid var(--blue); display:grid; place-items:center;
+  font-size:13px; line-height:1; font-weight:800; color:#fff; flex:none}
+.checkin.done{background:#d9f2e3; color:#145c39}
+.checkin.done .checkin-box{background:var(--green); border-color:var(--green)}
+.jump{display:flex; align-items:center; gap:6px; font-size:12.5px; color:rgba(255,255,255,.72)}
+.jump select{font:inherit; font-size:12.5px; color:#fff; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.24);
+  border-radius:8px; padding:5px 8px; max-width:230px}
+.jump select option{color:var(--ink); background:#fff}
+.notice{margin-bottom:14px; padding:10px 14px; border-radius:12px; background:var(--amber-soft); border:1px solid #efdcae;
+  color:#7a4b06; font-size:13.5px}
+
+/* ---------- cards & forms ---------- */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 24px; margin-top:18px}
+.card-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+.card-head h2{margin:0; font-size:17px; font-weight:700; letter-spacing:.01em}
+.muted{color:var(--ink-3); font-weight:500; font-size:12.5px}
+.save-state{font-size:12px; color:var(--ink-3)}
+.field{margin-top:17px}
+.field > label:not(.check-line){display:flex; flex-direction:column; gap:2px; margin-bottom:6px; cursor:pointer}
+.field b{font-size:14.5px; font-weight:700; color:var(--ink)}
+.hint{font-size:12.5px; color:var(--ink-3); font-weight:400}
+.opt{color:var(--ink-3); font-weight:500; font-size:12.5px}
+.check-line{display:inline-flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--ink-2); cursor:pointer}
+.check-line input{width:15px; height:15px; accent-color:var(--green); margin:0}
+.rating{display:flex; gap:8px; flex-wrap:wrap}
+.rate{border:1px solid var(--line-2); background:var(--surface-2); color:var(--ink-2); padding:6px 14px; border-radius:99px;
+  font:inherit; font-size:13.5px; cursor:pointer; transition:all .15s}
+.rate:hover{border-color:var(--blue-2)}
+.rate.on{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600}
+.form-foot{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:20px; padding-top:16px; border-top:1px dashed var(--line)}
+.foot-hint{font-size:12.5px; color:var(--ink-3)}
+
+/* sentence starters */
+.starters{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 8px}
+.starters-label{font-size:12px; color:var(--ink-3); margin-right:2px}
+.starter{border:1px dashed var(--line-2); background:transparent; color:var(--ink-2); padding:4px 10px; border-radius:99px;
+  font:inherit; font-size:12.5px; line-height:1.5; cursor:pointer; transition:all .15s; text-align:left}
+.starter:hover{border-color:var(--blue-2); color:var(--blue); background:var(--blue-soft)}
+
+/* ---------- panel / lists ---------- */
+.panel-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:2px 0 14px}
+.panel-head h2{margin:0; font-size:19px; font-weight:700; letter-spacing:.01em}
+.toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+.toolbar input[type=search]{flex:1; min-width:200px; background:#fff}
+.filters{display:flex; gap:6px; flex-wrap:wrap}
+.fchip{padding:6px 13px; border-radius:99px; border:1px solid var(--line-2); background:#fff; font:inherit; font-size:13px;
+  color:var(--ink-2); cursor:pointer; transition:all .15s}
+.fchip:hover{border-color:var(--ink-3)}
+.fchip.on{background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600}
+.empty{padding:30px 18px; text-align:center; color:var(--ink-3); font-size:14px; line-height:1.8;
+  border:1px dashed var(--line-2); border-radius:14px; background:rgba(255,255,255,.5)}
+
+/* records */
+.rec-week{display:flex; align-items:center; gap:10px; margin:20px 0 6px; font-size:12.5px; font-weight:700; color:var(--ink-3); letter-spacing:.05em}
+.rec-week::after{content:""; flex:1; height:1px; background:var(--line)}
+.rec-week:first-child{margin-top:4px}
+.rec{display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:11px 12px; border-radius:12px;
+  border:1px solid transparent; background:transparent; font:inherit; color:inherit; cursor:pointer; transition:all .12s}
+.rec:hover{background:#fff; border-color:var(--line); box-shadow:0 6px 18px -14px rgba(27,36,51,.3)}
+.rec-day{flex:none; width:60px; font-family:var(--serif); font-weight:700; font-size:15px; color:var(--blue)}
+.rec-date{flex:none; width:82px; font-size:12.5px; color:var(--ink-3)}
+.rec-ex{flex:1; min-width:0; font-size:13.8px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rec.is-empty .rec-day{color:var(--ink-3)}
+.rec.is-empty .rec-ex{color:#a7afbb}
+.rec-badges{flex:none; display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+.pill{font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--bg-2); color:var(--ink-2); white-space:nowrap}
+.pill.ok{background:var(--green-soft); color:var(--green)}
+.pill.warn{background:var(--amber-soft); color:var(--amber)}
+
+/* terms & prompts */
+.add-card{padding:16px; margin-top:0; margin-bottom:14px}
+.add-row{display:grid; grid-template-columns:190px 1fr auto; gap:10px}
+.pform{display:flex; flex-direction:column; gap:10px}
+.pform-foot{display:flex; justify-content:flex-end}
+.term{display:flex; align-items:flex-start; gap:12px; padding:13px 16px; background:var(--surface); border:1px solid var(--line);
+  border-radius:13px; margin-bottom:8px}
+.term-main{flex:1; min-width:0}
+.term-name{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:700; font-size:15px; word-break:break-word}
+.term-def{font-size:14px; color:var(--ink-2); margin-top:2px; white-space:pre-wrap; word-break:break-word}
+.term.mastered .term-name{color:var(--ink-2)}
+.row-btns{display:flex; gap:6px; align-items:center; flex-wrap:wrap; flex:none}
+.prompt{padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-bottom:10px;
+  box-shadow:0 1px 2px rgba(27,36,51,.03)}
+.prompt-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:9px}
+.prompt-head h3{margin:0; font-size:15.5px; font-weight:700; word-break:break-word}
+.prompt-body{margin:0 0 10px; white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:14px; line-height:1.7;
+  color:var(--ink-2); background:var(--surface-2); border:1px dashed var(--line-2); border-radius:10px; padding:10px 12px}
+
+/* day-card videos */
+.dc-videos{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+.dc-videos-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:700; color:#fff}
+.dc-videos-head span{font-weight:400; font-size:12px; color:rgba(255,255,255,.62)}
+.video{display:flex; gap:12px; align-items:flex-start; padding:11px 12px; border-radius:12px; background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.12)}
+.video.watched{background:rgba(255,255,255,.035)}
+.v-play{flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:12px; background:rgba(226,131,90,.92); color:#fff}
+.v-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.v-title{color:#fff; font-weight:600; font-size:14.5px; line-height:1.5; text-decoration:none; word-break:break-word}
+.v-title:hover{text-decoration:underline}
+.v-title::after{content:" ↗"; font-size:11px; opacity:.65; font-weight:400}
+.video.watched .v-title{color:rgba(255,255,255,.68)}
+.v-meta{font-size:12px; color:rgba(255,255,255,.66); display:flex; flex-wrap:wrap; gap:3px 10px; align-items:center}
+.v-tag{font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; background:rgba(226,131,90,.45); color:#fff}
+.v-tag.opt{background:rgba(255,255,255,.15); color:rgba(255,255,255,.86)}
+.v-note{font-size:12.5px; color:#ffe0cf; line-height:1.6}
+.v-watch{flex:none; align-self:center; border:1px solid rgba(255,255,255,.3); background:transparent; color:#fff; font:inherit; font-size:12px; font-weight:600; padding:5px 10px; border-radius:99px; cursor:pointer; white-space:nowrap; transition:all .15s}
+.v-watch:hover{background:rgba(255,255,255,.14)}
+.v-watch.on{background:#d9f2e3; border-color:#d9f2e3; color:#145c39}
+.dc-videos-empty{margin-top:14px; font-size:13px; line-height:1.6; color:rgba(255,255,255,.74); padding:11px 14px; border-radius:12px; background:rgba(255,255,255,.06); border:1px dashed rgba(255,255,255,.16)}
+
+/* videos tab (light theme) */
+.vday-head{display:flex; align-items:center; gap:12px; margin:20px 0 8px; font-size:12.5px; font-weight:700; color:var(--ink-2); letter-spacing:.03em}
+.vday-head::after{content:""; order:1; flex:1; height:1px; background:var(--line)}
+.vday-head a{order:2; color:var(--blue); font-weight:600; text-decoration:none; letter-spacing:0; white-space:nowrap}
+.vday-head a:hover{text-decoration:underline}
+.vcard{display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:13px; margin-bottom:8px; box-shadow:0 1px 2px rgba(27,36,51,.03)}
+.vcard .v-play{background:var(--blue); margin-top:1px}
+.vcard .v-title{color:var(--ink)}
+.vcard.watched .v-title{color:var(--ink-3)}
+.vcard .v-meta{color:var(--ink-3)}
+.vcard .v-tag{background:var(--rust-soft); color:var(--rust)}
+.vcard .v-tag.opt{background:var(--bg-2); color:var(--ink-2)}
+.vcard .v-note{color:var(--ink-2)}
+.vcard .v-watch{border-color:var(--line-2); color:var(--ink-2)}
+.vcard .v-watch:hover{background:var(--bg-2)}
+.vcard .v-watch.on{background:var(--green-soft); border-color:var(--green-soft); color:var(--green)}
+
+/* weeks */
+.weekgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(152px,1fr)); gap:10px; margin-bottom:18px}
+.wk{display:flex; flex-direction:column; gap:4px; text-align:left; padding:10px 12px 11px; border-radius:13px; cursor:pointer;
+  background:var(--surface); border:1px solid var(--line); font:inherit; transition:all .15s}
+.wk:hover{border-color:var(--blue-2)}
+.wk.on{border-color:var(--blue); box-shadow:0 0 0 2px rgba(44,79,140,.16)}
+.wk-top{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; color:var(--ink-2)}
+.wk-tag{font-size:10.5px; font-weight:700; color:var(--ink-3); background:var(--bg-2); padding:1px 6px; border-radius:99px}
+.wk-name{font-size:12px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wk-dots{display:flex; gap:4px; margin-top:4px}
+.dot{width:11px; height:11px; border-radius:50%; background:var(--bg-2); border:1px solid var(--line-2)}
+.dot.note{background:#e9b44c; border-color:#d59a1f}
+.dot.done{background:var(--green); border-color:var(--green)}
+.dot.today{outline:2px solid rgba(196,80,42,.55); outline-offset:1px}
+.wk-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.wk-head h2{margin:0; font-size:18px; font-weight:700}
+.wk-meta{font-size:12.5px; color:var(--ink-3)}
+.wk-days{display:flex; flex-direction:column; gap:2px; margin-top:12px}
+.wk-day{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:8px 10px; border-radius:10px;
+  border:1px solid transparent; background:transparent; font:inherit; color:inherit; cursor:pointer; transition:all .12s}
+.wk-day:hover{background:var(--surface-2); border-color:var(--line)}
+.wk-day-num{flex:none; width:54px; font-family:var(--serif); font-weight:700; font-size:14px; color:var(--blue)}
+.wk-day-date{flex:none; width:86px; font-size:12.5px; color:var(--ink-3)}
+.wk-day-text{flex:1; min-width:0; font-size:13.5px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wk-day-st{flex:none; display:flex; gap:6px; align-items:center}
+.wk-output{margin-top:14px; padding:11px 14px; border-radius:12px; background:var(--surface-2); border:1px dashed var(--line-2);
+  font-size:13.5px; color:var(--ink-2)}
+.wk-output b{color:var(--ink); font-size:12.5px; margin-right:8px}
+.wk-note{margin-top:16px}
+
+/* modal (manual copy fallback) */
+.modal{position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:16px; background:rgba(20,26,38,.45)}
+.modal-card{width:min(580px,100%); max-height:88vh; max-height:88dvh; overflow:auto; -webkit-overflow-scrolling:touch; background:var(--surface); border-radius:16px; padding:20px; box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+.modal-card h3{margin:0 0 4px; font-size:16px}
+.modal-card textarea{margin-top:10px; min-height:130px}
+
+/* sync (move notes between phone & computer) */
+.sync-note{font-size:13px; color:var(--ink-2); line-height:1.7; margin:6px 0 0}
+.sync-step{margin-top:14px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2)}
+.sync-step h4{margin:0 0 2px; font-size:14px; color:var(--ink)}
+.sync-step .hint{display:block; line-height:1.6; margin-bottom:6px}
+.sync-step textarea{margin-top:0; min-height:104px; font-size:13px; line-height:1.5}
+.sync-btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+/* 云同步（实时） */
+.cloud-box{margin-top:14px; padding:13px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2)}
+.cloud-box h4{margin:0 0 2px; font-size:14px; color:var(--ink); display:flex; align-items:center; gap:8px}
+.cloud-box .hint{display:block; line-height:1.6; margin:6px 0 0; font-size:12.5px; color:var(--ink-3)}
+.cloud-dot{width:8px; height:8px; border-radius:50%; background:#b9b3a6; display:inline-block; flex:none}
+.cloud-dot.on{background:#2f9e63}
+.cloud-dot.err{background:#c94a3d}
+.cloud-dot.wait{background:#d79a2b}
+.cloud-status{font-size:13px; color:var(--ink-2); line-height:1.6; margin:2px 0 0; word-break:break-word}
+.cloud-status.err{color:#b23a2e}
+.cloud-box input.cloud-token{margin-top:8px; width:100%}
+.sync-details{margin-top:14px}
+.sync-details summary{cursor:pointer; font-size:13.5px; color:var(--ink-2); padding:6px 0; -webkit-tap-highlight-color:transparent}
+.sync-details[open] summary{margin-bottom:2px}
+#btnSync.sync-on::after, #btnSync.sync-err::after{content:''; display:inline-block; width:7px; height:7px; border-radius:50%; margin-left:6px; vertical-align:middle}
+#btnSync.sync-on::after{background:#2f9e63}
+#btnSync.sync-err::after{background:#c94a3d}
+
+/* footer & toast */
+.foot{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:30px; padding:16px 2px 4px;
+  border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.7}
+.toast{position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%,16px); opacity:0; pointer-events:none;
+  background:#1b2433; color:#fff; padding:10px 18px; border-radius:99px; font-size:13.5px; z-index:50;
+  transition:opacity .22s, transform .22s; box-shadow:0 12px 30px -12px rgba(0,0,0,.5); max-width:90vw; text-align:center}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+/* 触屏设备：把可点的东西放大到手指好按的尺寸（≥ 约 40px 高） */
+@media (pointer:coarse){
+  .btn{min-height:40px}
+  .btn.sm{min-height:34px; padding:6px 12px}
+  .tab{min-height:40px}
+  .icon-btn{width:40px; height:40px}
+  .chip-btn{padding:8px 14px}
+  .checkin{padding:11px 20px 11px 12px}
+  .checkin:hover{transform:none}
+  .rate{padding:8px 15px}
+  .fchip{padding:8px 14px}
+  .starter{padding:6px 12px}
+  .v-watch{padding:8px 12px}
+  .check-line{padding:5px 0}
+  .check-line input{width:19px; height:19px}
+  .rec{padding:12px 10px}
+  .wk-day{padding:10px 10px}
+  /* 触屏设备上输入框字号 16px：iOS 聚焦时不会自动放大页面 */
+  textarea, input[type=text], input[type=search], select, .sync-step textarea, .jump select{font-size:16px}
+}
+@media (max-width:860px){
+  .overview{grid-template-columns:repeat(2,1fr)}
+  .add-row{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .app{padding:calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px))}
+  .topbar{gap:10px}
+  .brand h1{font-size:17px}
+  .top-actions{width:100%; gap:8px}
+  .top-actions .btn{flex:1 1 auto; padding-left:8px; padding-right:8px}
+  /* 六个标签排成 3×2 的格子，手机上不用左右滑就能看全 */
+  .tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; width:100%; overflow:visible; margin-bottom:16px}
+  .tab{padding:9px 4px; font-size:13.5px; text-align:center}
+  .overview{gap:9px; margin:16px 0 14px}
+  .daycard{padding:18px 16px 16px; border-radius:16px}
+  .dc-num{font-size:36px}
+  .dc-foot{gap:10px}
+  .jump{flex:1 1 100%; min-width:0}
+  .jump select{flex:1; min-width:0; max-width:none; font-size:16px; padding:8px 10px}
+  .card{padding:16px 15px}
+  .tile{padding:11px 12px 12px}
+  .tile-value{font-size:24px}
+  .rec{gap:10px; padding:10px 8px}
+  .rec-date{display:none}
+  .rec-day{width:52px}
+  .rec-badges{flex-direction:column; align-items:flex-end; gap:3px}
+  .wk-day-date{display:none}
+  .term{flex-direction:column}
+  .row-btns{width:100%}
+  .task-row{gap:10px}
+  .task-tag{width:52px; font-size:14px}
+  .vday-head{flex-wrap:wrap; gap:2px 12px}
+  .vday-head::after{display:none}
+  .modal{padding:10px}
+  .modal-card{padding:16px}
+  .sync-step{padding:11px 12px}
+  .sync-step textarea{font-size:16px}
+  .foot{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">AI</div>
+      <div>
+        <h1>AI 产品经理 · 学习笔记</h1>
+        <p class="tagline">12 周 · 84 天 · 每天 2 小时</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="btnExportMd" type="button">导出 Markdown</button>
+      <button class="btn ghost" id="btnSync" type="button" title="手机 ⇄ 电脑同步：云同步 / 手动复制">同步</button>
+      <button class="btn ghost" id="btnExport" type="button">备份</button>
+      <button class="btn ghost" id="btnImport" type="button">导入</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <section class="overview" id="overview" aria-label="学习进度"></section>
+
+  <nav class="tabs" role="tablist" id="tabs" aria-label="视图切换">
+    <button class="tab" role="tab" data-view="today" type="button">今日笔记</button>
+    <button class="tab" role="tab" data-view="records" type="button">全部记录</button>
+    <button class="tab" role="tab" data-view="videos" type="button">视频清单</button>
+    <button class="tab" role="tab" data-view="terms" type="button">术语表</button>
+    <button class="tab" role="tab" data-view="prompts" type="button">Prompt 库</button>
+    <button class="tab" role="tab" data-view="weeks" type="button">周复盘</button>
+  </nav>
+
+  <main id="view"></main>
+
+  <footer class="foot">
+    <span>笔记先保存在当前设备的浏览器里。点右上角「同步」开启云同步后，手机和电脑会自动互通（改动只存在你自己的 GitHub 私有仓库里）；没开启时可用「同步」里的手动复制或「备份」导出文件带走。</span>
+    <span id="backupNote"></span>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const PLAN = {"start":"2026-12-18","phases":[{"n":1,"name":"阶段一 · AI 扫盲 + 用好 AI","short":"阶段一 · AI 扫盲","weeks":[1,2,3]},{"n":2,"name":"阶段二 · 产品经理基本功","short":"阶段二 · 产品基本功","weeks":[4,5,6]},{"n":3,"name":"阶段三 · AI 产品核心知识","short":"阶段三 · AI 产品核心","weeks":[7,8,9]},{"n":4,"name":"阶段四 · 作品集与求职","short":"阶段四 · 实战求职","weeks":[10,11,12]}],"weeks":[{"n":1,"title":"大模型是什么","phase":1},{"n":2,"title":"提示词工程","phase":1},{"n":3,"title":"多模态与 AI 工具生态","phase":1},{"n":4,"title":"产品经理是谁 + 用户访谈","phase":2},{"n":5,"title":"需求分析 + 竞品分析","phase":2},{"n":6,"title":"PRD + 原型 + 指标体系","phase":2},{"n":7,"title":"AI 产品设计范式 + 拆产品","phase":3},{"n":8,"title":"技术选型常识（Prompt / RAG / 微调 / Agent）","phase":3},{"n":9,"title":"评估（Eval）、运营与合规","phase":3},{"n":10,"title":"作品集项目：选题与方案","phase":4},{"n":11,"title":"作品集项目：搭原型 + 小规模评估","phase":4},{"n":12,"title":"第二个作品 + 简历 + 面试","phase":4}],"days":[{"n":1,"week":1,"type":"learn","learn":"大模型是什么——B站搜「大语言模型 零基础 科普」看 40 分钟","act":"打开 DeepSeek，问它「用大白话解释什么是大语言模型」，追问 3 个不懂的词；笔记写下 5 个术语各一句解释。","main":"","output":null,"text":"学：大模型是什么——B站搜「大语言模型 零基础 科普」看 40 分钟；做：打开 DeepSeek，问它「用大白话解释什么是大语言模型」，追问 3 个不懂的词；笔记写下 5 个术语各一句解释。","vtopic":"大语言模型是什么（LLM 初印象）","videos":[{"t":"啥是大语言模型（LLM）？| AI大模型科普2","up":"林粒粒呀","d":"8:10","p":223399,"bv":"BV12N411x7FL","note":"先建立第一印象：大模型到底在做什么。看完用一句话说给朋友听。","opt":false},{"t":"大语言模型到底是什么？","up":"科普中国","d":"1:30","p":4907,"bv":"BV18sqVY9EM1","note":"90 秒的官方短科普，帮你巩固印象。","opt":true},{"t":"吴恩达《生成式AI入门 | Generative AI for Everyone》中英字幕（国语配音）","up":"GPT中英字幕课程资源","d":"3:16:13","p":10640,"bv":"BV1w5H76VEvU","note":"本周选看：吴恩达给零基础人群的课，每天看 20–30 分钟当加餐。","opt":true}]},{"n":2,"week":1,"type":"learn","learn":"Token 与上下文窗口——搜「token 是什么 大模型」「上下文窗口 是什么」","act":"让 AI 解释上下文窗口，再测记忆力：给它 20 个词，问第 3 个和第 18 个是什么。","main":"","output":null,"text":"学：Token 与上下文窗口——搜「token 是什么 大模型」「上下文窗口 是什么」；做：让 AI 解释上下文窗口，再测记忆力：给它 20 个词，问第 3 个和第 18 个是什么。","vtopic":"Token 与上下文窗口","videos":[{"t":"AI根本无记忆！一条视频搞懂 大模型上下文窗口！","up":"清华姜学长","d":"10:22","p":66133,"bv":"BV1cuMJztEcL","note":"记住一句：模型本身不记事，它只能看到上下文里写的东西。","opt":false},{"t":"十分钟讲清Token是什么？Token怎么生成的？大模型怎么完成推理的？","up":"小鹅花的AI产品笔记","d":"9:02","p":430,"bv":"BV115mDzQEjv","note":"产品经理视角讲 Token，顺便记下：为什么按 token 收费。","opt":false}]},{"n":3,"week":1,"type":"learn","learn":"幻觉——模型为什么「一本正经地胡说」——搜「大模型 幻觉 原理 大白话」","act":"故意问它一个虚构人物 / 不存在的事，看它是否编造，记下识别办法（要求给来源、自己核实）。","main":"","output":null,"text":"学：幻觉——模型为什么「一本正经地胡说」——搜「大模型 幻觉 原理 大白话」；做：故意问它一个虚构人物 / 不存在的事，看它是否编造，记下识别办法（要求给来源、自己核实）。","vtopic":"幻觉：模型为什么会「一本正经地胡说」","videos":[{"t":"什么是大模型幻觉？为什么会产生幻觉？","up":"AI老兵文哲","d":"5:09","p":33157,"bv":"BV1Uy411i7eQ","note":"看完要能说出幻觉的成因和至少 2 个应对办法。","opt":false},{"t":"【硬核拆解】10分钟深度解析AI大模型幻觉，从幻觉根源到缓解治理策略全程干货！","up":"大模型基础","d":"11:38","p":4115,"bv":"BV1sWMD6MEwX","note":"想更深一点再点开，重点看「缓解治理策略」。","opt":true}]},{"n":4,"week":1,"type":"learn","learn":"温度（temperature）与随机性——同一个问题为什么每次答案不同——搜「temperature 大模型 通俗」","act":"同一个问题问 3 遍，再让它给出 3 种不同风格的回答，对比差异。","main":"","output":null,"text":"学：温度（temperature）与随机性——同一个问题为什么每次答案不同——搜「temperature 大模型 通俗」；做：同一个问题问 3 遍，再让它给出 3 种不同风格的回答，对比差异。","vtopic":"温度（temperature）与随机性","videos":[{"t":"Temperature & Top-p：掌控大模型的创造力开关","up":"马克的技术工作坊","d":"17:28","p":54625,"bv":"BV1taSFBNEG4","note":"不用记公式，记住结论：温度高更有创意、温度低更稳定。","opt":false},{"t":"动画讲透LLM采样 温度/TopP/TopK到底怎么选","up":"小七的算法放映厅","d":"7:11","p":372,"bv":"BV1xpUMzgEYM","note":"动画形式，帮你把 Top-p、Top-k 和温度的关系串起来。","opt":true}]},{"n":5,"week":1,"type":"learn","learn":"主流模型家族——闭源 vs 开源、通用 vs 推理模型、多模态——B站搜「大模型 对比 科普」","act":"同一个任务（如改一段话）分别问 DeepSeek、Kimi、豆包，记录各自擅长什么。","main":"","output":null,"text":"学：主流模型家族——闭源 vs 开源、通用 vs 推理模型、多模态——B站搜「大模型 对比 科普」；做：同一个任务（如改一段话）分别问 DeepSeek、Kimi、豆包，记录各自擅长什么。","vtopic":"主流模型家族对比","videos":[{"t":"24分钟讲清楚AI模型到底有几类、模型测评榜单、如何挑选模型…","up":"森虫虫进化中","d":"23:47","p":5599,"bv":"BV13ZnY6NEwi","note":"重点记：闭源 vs 开源、通用 vs 推理模型，各自适合什么场景。","opt":false},{"t":"俊明体验｜豆包、千问、元宝、Kimi，普通人到底该选谁？","up":"互联网俊明说","d":"7:35","p":61110,"bv":"BV1BVXoBsEJR","note":"看别人的测评维度：他是拿什么标准比模型的？","opt":true}]},{"n":6,"week":1,"type":"learn","learn":"训练是怎么回事——预训练、微调、对齐、知识截止日期——搜「预训练 微调 对齐 大白话」","act":"问 AI「你的知识截止到什么时候」，让它讲自己是怎么被训练出来的。","main":"","output":null,"text":"学：训练是怎么回事——预训练、微调、对齐、知识截止日期——搜「预训练 微调 对齐 大白话」；做：问 AI「你的知识截止到什么时候」，让它讲自己是怎么被训练出来的。","vtopic":"训练是怎么回事：预训练 / 微调 / 对齐","videos":[{"t":"通俗易懂理解大模型预训练和微调","up":"AI老兵文哲","d":"5:44","p":53851,"bv":"BV1DT421r7Et","note":"记住三者顺序：预训练打底 → 微调学专长 → 对齐学规矩。","opt":false},{"t":"【AI韦找谁021】什么是模型训练？AI 是怎么被训练出来的？","up":"韦找谁","d":"13:02","p":359,"bv":"BV1vphT6bEQx","note":"换个讲法再听一遍，想通「知识截止日期」是什么意思。","opt":true}]},{"n":7,"week":1,"type":"review","learn":"","act":"","main":"补齐 6 天笔记；整理术语表（≥10 个词）；把本周疑问带去和 Claude 做 5 题小测。","output":"术语表 v1","text":"复盘：补齐 6 天笔记；整理术语表（≥10 个词）；把本周疑问带去和 Claude 做 5 题小测。产出：术语表 v1。"},{"n":8,"week":2,"type":"learn","learn":"提示词四要素——角色、任务、背景、输出要求——B站搜「提示词工程 教程」「CO-STAR 提示词框架」","act":"用四要素重写你昨天随手问 AI 的一个问题，对比前后效果。","main":"","output":null,"text":"学：提示词四要素——角色、任务、背景、输出要求——B站搜「提示词工程 教程」「CO-STAR 提示词框架」；做：用四要素重写你昨天随手问 AI 的一个问题，对比前后效果。","vtopic":"提示词四要素与 CO-STAR 框架","videos":[{"t":"【AI编程007】CO-STAR让AI听懂人话六维提示词写法","up":"IT老齐","d":"7:36","p":3650,"bv":"BV1Ds7z6gEog","note":"先记住四要素「角色、任务、背景、输出要求」，再看 CO-STAR 怎么把它拆细。","opt":false},{"t":"06系统提示词和用户提示词","up":"凯歌AIGC","d":"10:22","p":948,"bv":"BV1uBLyzFE3W","note":"分清 System Prompt 和 User Prompt，做产品时要设计的是哪一层？","opt":true},{"t":"【AI教程】B站最全最细的提示词工程零基础全套教程（97 分钟合集）","up":"大模型基础","d":"1:37:11","p":241615,"bv":"BV1nsuu6nEpt","note":"本周选看长课：第 2–3 周写提示词卡壳时，按目录跳着看对应章节。","opt":true}]},{"n":9,"week":2,"type":"learn","learn":"给例子（few-shot）与输出格式控制（表格 / 列表 / 固定字段）——搜「few-shot 提示词」「提示词 输出格式」","act":"让 AI 把一段凌乱的文字整理成固定格式的表格，迭代 3 版。","main":"","output":null,"text":"学：给例子（few-shot）与输出格式控制（表格 / 列表 / 固定字段）——搜「few-shot 提示词」「提示词 输出格式」；做：让 AI 把一段凌乱的文字整理成固定格式的表格，迭代 3 版。","vtopic":"Few-shot 与输出格式控制","videos":[{"t":"提示词工程中提供示例的魔法：Few-Shot Prompting - 通过给出一两个例子，让AI快速理解你的复杂需求。","up":"小柯聊AI","d":"7:18","p":684,"bv":"BV1exsPzEEJu","note":"看完马上试：同一任务「不给例子」vs「给 2 个例子」，对比输出。","opt":false},{"t":"模型输出JSON乱加前言后语，解析天天报错？提示词+Few-shot+参数+校验，四层搞定！","up":"跟着扶安学AI","d":"7:41","p":1236,"bv":"BV1y1gC6oE2p","note":"做产品常要 AI 输出固定格式（表格/JSON），看它怎么把格式管住。","opt":true},{"t":"8分钟系统学习提示工程：Prompt Engineering、Few Shot、CoT 思维链","up":"AI数据科学","d":"8:29","p":3918,"bv":"BV1SYY1eQEjm","note":"把 few-shot 和明天的思维链一次串起来，看到 CoT 部分可以明天再细看。","opt":true}]},{"n":10,"week":2,"type":"learn","learn":"分步思考（思维链）与「先问再答」——搜「思维链 提示词」「让 AI 先提问再回答」","act":"用「先问我 3 个澄清问题再动手」的方式让 AI 帮你规划一件事，对比直接问的差别。","main":"","output":null,"text":"学：分步思考（思维链）与「先问再答」——搜「思维链 提示词」「让 AI 先提问再回答」；做：用「先问我 3 个澄清问题再动手」的方式让 AI 帮你规划一件事，对比直接问的差别。","vtopic":"思维链与「先问再答」","videos":[{"t":"【王炸提示词技巧】思维链COT！价值1w的提示词编写方法，让AI输出质量从30到80分！！","up":"在下小曾o","d":"9:36","p":13381,"bv":"BV1QZ42147LV","note":"看完试一个反例：什么时候「让它一步步想」反而更啰嗦？","opt":false},{"t":"提示词工程——思维链（CoT）讲解","up":"深夏OvO","d":"4:11","p":4766,"bv":"BV1CZPczTEFN","note":"4 分钟补充，把 CoT 的原理再听一遍。","opt":true}]},{"n":11,"week":2,"type":"learn","learn":"提示词进阶——写清「不要做什么」、拆解大任务、自我检查（先自评再改）——搜「提示词 进阶技巧」","act":"让 AI 写一段文案 → 让它自己挑毛病 → 按毛病改，走完整一遍。","main":"","output":null,"text":"学：提示词进阶——写清「不要做什么」、拆解大任务、自我检查（先自评再改）——搜「提示词 进阶技巧」；做：让 AI 写一段文案 → 让它自己挑毛病 → 按毛病改，走完整一遍。","vtopic":"提示词进阶：约束、拆任务与自我检查","videos":[{"t":"如何防止AI降智？只需三句提示词约束","up":"H船长AI","d":"2:35","p":20181,"bv":"BV1yiXTBxE7n","note":"学「写清不要做什么」：约束条件也是提示词的一部分。","opt":false},{"t":"我说错了，AI怎么还顺着我？3招让它帮你挑刺","up":"杜一的Ai无限游戏","d":"2:23","p":763,"bv":"BV13iC9z8EFb","note":"对应今天的「自我检查」：怎么让 AI 挑自己的毛病。","opt":true},{"t":"4个技巧让GPT说人话","up":"张宇的AI科研铺","d":"5:24","p":1905,"bv":"BV1hvyjzbESe","note":"拆解大任务 + 控制语气的小技巧，随手记进 Prompt 库。","opt":true}]},{"n":12,"week":2,"type":"learn","learn":"吴恩达《ChatGPT Prompt Engineering for Developers》要点（B站搜标题看中文解读即可）","act":"把本周技巧套到同一个任务上，在 DeepSeek 和 Kimi 各跑一遍，记录差异。","main":"","output":null,"text":"学：吴恩达《ChatGPT Prompt Engineering for Developers》要点（B站搜标题看中文解读即可）；做：把本周技巧套到同一个任务上，在 DeepSeek 和 Kimi 各跑一遍，记录差异。","vtopic":"吴恩达提示词课","videos":[{"t":"【吴恩达】AI Prompting for Everyone：AI 模型提示词教程（大模型入门到进阶）","up":"吴恩达深度学习","d":"2:10:15","p":179740,"bv":"BV1zv5561EtZ","note":"今天先看前 45 分钟（面向所有人，不用写代码），边看边在自己的 Prompt 库里记。","opt":false},{"t":"【吴恩达】2025 Prompt Engineering 提示词工程教程（附课件代码）","up":"吴恩达深度学习","d":"1:33:55","p":327262,"bv":"BV1173jzNELG","note":"偏开发者的版本，选看里面讲「迭代开发提示词」的部分。","opt":true}]},{"n":13,"week":2,"type":"learn","learn":"Anthropic / OpenAI 官方提示词指南要点——搜「Anthropic 提示词 指南 中文」","act":"挑出本周最好用的 5 条写法，写入「个人 Prompt 库」。","main":"","output":null,"text":"学：Anthropic / OpenAI 官方提示词指南要点——搜「Anthropic 提示词 指南 中文」；做：挑出本周最好用的 5 条写法，写入「个人 Prompt 库」。","vtopic":"Anthropic 提示词指南","videos":[{"t":"Claude 提示词怎么写？Anthropic 工程师 33 分钟实战讲解【中文配音】","up":"噼哩噼哩哩哩","d":"33:25","p":131,"bv":"BV1BZpg6XEGU","note":"对照官方指南查漏补缺：哪些写法你这一周还没用过？补进 Prompt 库。","opt":false}]},{"n":14,"week":2,"type":"review","learn":"","act":"","main":"Prompt 库补齐到 10 条（每条注明用途、效果、适用模型）；找 Claude 汇报 + 5 题小测。","output":"Prompt 库 v1","text":"复盘：Prompt 库补齐到 10 条（每条注明用途、效果、适用模型）；找 Claude 汇报 + 5 题小测。产出：Prompt 库 v1。"},{"n":15,"week":3,"type":"learn","learn":"多模态是什么（文本 / 图像 / 语音 / 视频）——B站搜「多模态大模型 科普」","act":"用即梦或可灵生成 3 张图（同一提示词改 3 次），记录提示词和结果的对应关系。","main":"","output":null,"text":"学：多模态是什么（文本 / 图像 / 语音 / 视频）——B站搜「多模态大模型 科普」；做：用即梦或可灵生成 3 张图（同一提示词改 3 次），记录提示词和结果的对应关系。","vtopic":"多模态是什么","videos":[{"t":"多模态是啥？AI用啥看你发的图片和视频","up":"Youni讲AI","d":"8:40","p":5247,"bv":"BV19d5X61EYA","note":"要能分清：文本、图像、语音、视频，各自能做什么、不能做什么。","opt":false},{"t":"什么是多模态大模型","up":"阳哥Talk","d":"5:49","p":252,"bv":"BV1expJ6iEMG","note":"短补充，换个说法再理解一遍。","opt":true}]},{"n":16,"week":3,"type":"learn","learn":"文生图提示词写法——主体、风格、构图、光线、画质——搜「文生图 提示词 写法」","act":"做一组对比图（加风格词 vs 不加），总结 3 条文生图技巧。","main":"","output":null,"text":"学：文生图提示词写法——主体、风格、构图、光线、画质——搜「文生图 提示词 写法」；做：做一组对比图（加风格词 vs 不加），总结 3 条文生图技巧。","vtopic":"文生图提示词写法","videos":[{"t":"零基础AI生图终极教程！","up":"木子不写代码","d":"21:16","p":34393,"bv":"BV1qTbX6JE2d","note":"重点：主体、风格、构图、光线、画质——这五类词分别控制画面的什么。","opt":false},{"t":"如何在扣子中生成图像，文生图、图生图详细教程，建议收藏！","up":"小吴爱折腾","d":"18:09","p":27042,"bv":"BV12to9YkEcW","note":"提前看一眼第 11 周要用的扣子生图功能。","opt":true}]},{"n":17,"week":3,"type":"learn","learn":"语音与视频 AI——转写、配音、AI 视频能做什么、不能做什么","act":"用通义听悟把一段 10 分钟以上的音频 / 视频转成纪要，检查准确率、标出错误。","main":"","output":null,"text":"学：语音与视频 AI——转写、配音、AI 视频能做什么、不能做什么；做：用通义听悟把一段 10 分钟以上的音频 / 视频转成纪要，检查准确率、标出错误。","vtopic":"语音与视频 AI：通义听悟","videos":[{"t":"真香警告！原来这个工具这么好用——通义听悟","up":"韩风Talk","d":"4:44","p":38524,"bv":"BV1dX4y1j7qH","note":"看完马上拿一段 10 分钟音频/视频实测转写，记录它哪里会错。","opt":false},{"t":"Deepseek+通义听悟快速生成会议纪要","up":"南耿先生","d":"3:49","p":17334,"bv":"BV1Bo9CYwEeG","note":"看两个工具怎么接力：转写 → 总结，这就是一个 AI 工作流。","opt":true}]},{"n":18,"week":3,"type":"learn","learn":"AI 搜索和 AI 助手的区别——和普通搜索引擎差在哪","act":"拿一个需要查证的问题，用 AI 搜索和普通搜索各查一遍，对比谁更可靠、为什么。","main":"","output":null,"text":"学：AI 搜索和 AI 助手的区别——和普通搜索引擎差在哪；做：拿一个需要查证的问题，用 AI 搜索和普通搜索各查一遍，对比谁更可靠、为什么。","vtopic":"AI 搜索 vs 传统搜索","videos":[{"t":"聊聊搜索引擎的原理","up":"小生凡一","d":"8:56","p":47274,"bv":"BV1JM411v74G","note":"先懂传统搜索：爬取 → 索引 → 排序，AI 搜索改的是哪一步？","opt":false},{"t":"【AI基础通识与使用课】第8集：AI是怎么联网搜索的？","up":"_Smzh_","d":"6:07","p":1059,"bv":"BV1PdsL67EK4","note":"看 AI 联网搜索的流程，想想「引用来源」对产品信任有多重要。","opt":true},{"t":"AI与搜索引擎有什么不同?AI暴击搜索引擎？","up":"陈兴AI","d":"2:51","p":4466,"bv":"BV1j7XFBxEAW","note":"3 分钟总结，帮你补齐对比时的说法。","opt":true}]},{"n":19,"week":3,"type":"learn","learn":"AI 编程助手初体验——Cursor / Trae / 通义灵码任选一个，不写代码只描述需求","act":"让 AI 帮你生成一个待办清单或番茄钟小网页并跑起来，记录哪一步你需要纠正它。","main":"","output":null,"text":"学：AI 编程助手初体验——Cursor / Trae / 通义灵码任选一个，不写代码只描述需求；做：让 AI 帮你生成一个待办清单或番茄钟小网页并跑起来，记录哪一步你需要纠正它。","vtopic":"AI 编程助手初体验（Cursor / Trae）","videos":[{"t":"史上最强 AI 编程工具Cursor来啦！Cursor保姆级使用教程！新手友好！","up":"知名的阿呆同学","d":"18:03","p":290088,"bv":"BV1qGc7zwEX6","note":"只学一件事：怎么用大白话描述需求、让 AI 帮你改。不要求会写代码。","opt":false},{"t":"Trae 保姆级教程｜AI 编程工具完整入门，实战项目手把手教学","up":"韩顺平","d":"3:12:17","p":1110682,"bv":"BV1PwBuBtEZo","note":"如果你装的是字节 Trae，看前 30 分钟就够；用 Cursor 可以跳过。","opt":true}]},{"n":20,"week":3,"type":"learn","learn":"把 AI 融入工作流——阅读、写作、会议纪要、表格","act":"写「AI 工具横评」：选 3 个工具，按功能 / 价格 / 适用场景 / 不足 / 推荐给谁 来写。","main":"","output":null,"text":"学：把 AI 融入工作流——阅读、写作、会议纪要、表格；做：写「AI 工具横评」：选 3 个工具，按功能 / 价格 / 适用场景 / 不足 / 推荐给谁 来写。","vtopic":"AI 工具横评与工作流","videos":[{"t":"2026超好用的十大 AI 工具！避免你被时代淘汰！免费且强大！","up":"小邓Talk","d":"12:38","p":266757,"bv":"BV1wvDmBaETB","note":"边看边选：哪 3 个工具值得写进你今天的「工具横评」？","opt":false},{"t":"从顶级到拉跨：锐评AI工具写作能力","up":"顺利毕叶同学","d":"7:04","p":155179,"bv":"BV1u1rVBsEzR","note":"学它的评价维度：横评不是列功能，而是同一任务下比高下。","opt":true}]},{"n":21,"week":3,"type":"review","learn":"","act":"","main":"工具横评定稿（存飞书或发知乎）；找 Claude 汇报 + 5 题小测。","output":"工具横评 + 阶段一总结","text":"复盘：工具横评定稿（存飞书或发知乎）；找 Claude 汇报 + 5 题小测。产出：工具横评 + 阶段一总结。"},{"n":22,"week":4,"type":"learn","learn":"产品经理到底干什么——发现需求、定义方案、推动落地、看数据——B站搜「产品经理 工作内容 入门」；读《启示录》第 1–2 章","act":"写下你理解的 PM 每天在做的事（≥5 条）。","main":"","output":null,"text":"学：产品经理到底干什么——发现需求、定义方案、推动落地、看数据——B站搜「产品经理 工作内容 入门」；读《启示录》第 1–2 章；做：写下你理解的 PM 每天在做的事（≥5 条）。","vtopic":"产品经理是干什么的","videos":[{"t":"产品经理的一天到底是什么样的？【产品经理101】","up":"刘飞Lufy","d":"6:53","p":150186,"bv":"BV1QJ411E7Jt","note":"看完写下：产品经理一天里花时间最多的三件事是什么？","opt":false},{"t":"产品经理到底是干嘛的？我适合做吗？鹅厂小姐姐来解答~~","up":"就是那个阿珂","d":"13:31","p":46883,"bv":"BV1AE411N7z9","note":"从招聘方视角看产品经理要什么能力，对照自己缺什么。","opt":true}]},{"n":23,"week":4,"type":"learn","learn":"用户、场景、需求三件事——搜「用户 场景 需求 区别」","act":"选一个身边场景（如「妈妈在菜市场用手机支付」），写出 3 条你可能猜错的地方。","main":"","output":null,"text":"学：用户、场景、需求三件事——搜「用户 场景 需求 区别」；做：选一个身边场景（如「妈妈在菜市场用手机支付」），写出 3 条你可能猜错的地方。","vtopic":"用户、场景、需求","videos":[{"t":"用户需求、业务需求、功能需求的区别","up":"刀叔产品论","d":"3:33","p":12964,"bv":"BV1V34y1v7ip","note":"分清三种需求——今天写「妈妈在菜市场」场景时会用到。","opt":false},{"t":"【如何写需求分析报告（上集)】什么是需求？什么是需求分析？如何真正输出需求报告？","up":"大祁说产品","d":"20:20","p":3896,"bv":"BV1wj411k7m7","note":"选看：提前看看需求分析报告长什么样，第 4 周写需求清单时用得上。","opt":true}]},{"n":24,"week":4,"type":"learn","learn":"用户访谈怎么设计——问过去行为不问假设、多问开放问题、连问 5 个为什么——搜「用户访谈 提纲 模板」「用户访谈 不要问的问题」","act":"写 8–10 个问题的访谈提纲，发给 AI 扮演挑剔的受访者挑毛病。","main":"","output":null,"text":"学：用户访谈怎么设计——问过去行为不问假设、多问开放问题、连问 5 个为什么——搜「用户访谈 提纲 模板」「用户访谈 不要问的问题」；做：写 8–10 个问题的访谈提纲，发给 AI 扮演挑剔的受访者挑毛病。","vtopic":"用户访谈怎么设计","videos":[{"t":"用户访谈的五个步骤","up":"Hanz3","d":"7:49","p":8210,"bv":"BV17Q4y1D7KD","note":"今天按这五个步骤写你的访谈提纲，尤其注意「问过去行为，不问假设」。","opt":false},{"t":"谷歌用户体验研究：如何向你的用户提问","up":"Stellartrace","d":"6:49","p":1021,"bv":"BV1kb411j7rM","note":"学几个「不要问的问题」：为什么不能问「你会用吗？」","opt":true}]},{"n":25,"week":4,"type":"learn","learn":"用户访谈第 1 场——找 1 位身边人聊「最近用手机办事遇到的一个麻烦」，20–30 分钟","act":"访谈后 10 分钟内写下 5 条原话 + 1 个洞察。","main":"","output":null,"text":"学：用户访谈第 1 场——找 1 位身边人聊「最近用手机办事遇到的一个麻烦」，20–30 分钟；做：访谈后 10 分钟内写下 5 条原话 + 1 个洞察。","vtopic":"用户访谈实战 ①","videos":[{"t":"我终于悟了！原来用户痛点是这样被挖掘的！","up":"李斯北","d":"7:07","p":56349,"bv":"BV1ka4y1Q7J1","note":"访谈前看 7 分钟，带着「怎么挖出真痛点」去聊第 1 场。","opt":false},{"t":"怎么做用户访谈，才能获取真实的想法？","up":"MissAB","d":"4:56","p":217,"bv":"BV1os6qBwEbn","note":"短补充：访谈时怎么让对方说真话。","opt":true}]},{"n":26,"week":4,"type":"learn","learn":"用户访谈第 2 场——再找 1–2 位不同背景的人，用同一份提纲","act":"对比两场访谈里重复出现的痛点。","main":"","output":null,"text":"学：用户访谈第 2 场——再找 1–2 位不同背景的人，用同一份提纲；做：对比两场访谈里重复出现的痛点。"},{"n":27,"week":4,"type":"learn","learn":"访谈怎么整理——把原话归成痛点 / 场景 / 现有替代方案——搜「用户访谈 整理 方法」","act":"写「访谈记录 + 需求清单」（≥8 条需求，初步排序）。","main":"","output":null,"text":"学：访谈怎么整理——把原话归成痛点 / 场景 / 现有替代方案——搜「用户访谈 整理 方法」；做：写「访谈记录 + 需求清单」（≥8 条需求，初步排序）。","vtopic":"访谈资料怎么整理","videos":[{"t":"访谈资料如何处理","up":"秋照的工布剑","d":"16:37","p":51210,"bv":"BV1F64y167U2","note":"跟着视频的方法，把两三场访谈的原话归成「痛点 / 场景 / 现有替代方案」。","opt":false}]},{"n":28,"week":4,"type":"review","learn":"","act":"","main":"补够 3 场访谈；定稿访谈记录 + 需求清单；找 Claude 汇报 + 5 题小测。","output":"访谈记录 + 需求清单","text":"复盘：补够 3 场访谈；定稿访谈记录 + 需求清单；找 Claude 汇报 + 5 题小测。产出：访谈记录 + 需求清单。"},{"n":29,"week":5,"type":"learn","learn":"真需求 vs 伪需求——用户说的 ≠ 用户要的——搜「真需求 伪需求 案例」","act":"从需求清单挑 3 条，写出背后的真实动机。","main":"","output":null,"text":"学：真需求 vs 伪需求——用户说的 ≠ 用户要的——搜「真需求 伪需求 案例」；做：从需求清单挑 3 条，写出背后的真实动机。","vtopic":"真需求 vs 伪需求","videos":[{"t":"真需求？伪需求？如何快速判断","up":"摸鱼不动声色","d":"8:31","p":2235,"bv":"BV1soGdexEE5","note":"看完拿你需求清单里的 3 条需求各问一句：这是用户亲口说的，还是我猜的？","opt":false},{"t":"如何分辨真需求伪需求？","up":"产品经理小聪","d":"6:28","p":1455,"bv":"BV11N411Q79Z","note":"另一种判断框架，对比着记。","opt":true},{"t":"产品经理面试❗如何判断真需求伪需求？","up":"亚慧AI产品经理","d":"3:24","p":2144,"bv":"BV1dGayesEPw","note":"面试怎么答这道题，顺手记两句答案。","opt":true}]},{"n":30,"week":5,"type":"learn","learn":"优先级排序——KANO 模型、ICE / RICE——搜「KANO 模型 举例」「ICE 优先级」","act":"用 ICE 给 8 条需求打分排序，淘汰后 3 条并写理由。","main":"","output":null,"text":"学：优先级排序——KANO 模型、ICE / RICE——搜「KANO 模型 举例」「ICE 优先级」；做：用 ICE 给 8 条需求打分排序，淘汰后 3 条并写理由。","vtopic":"优先级排序：KANO 与 RICE","videos":[{"t":"如何用卡诺模型（KANO）读懂顾客需求？","up":"工程客共学社","d":"11:06","p":8270,"bv":"BV1jN411x7Xt","note":"KANO 分五类需求，先搞懂「必备型、期望型、兴奋型」三种。","opt":false},{"t":"产品经理必会：RICE 优先级排序模型","up":"溪说产品","d":"3:15","p":274,"bv":"BV1H7rsBVEx9","note":"今天打分要用的公式就在这 3 分钟里。","opt":true}]},{"n":31,"week":5,"type":"learn","learn":"用户故事与用户旅程——搜「用户故事 怎么写」「用户旅程图 模板」","act":"给排第一的需求画一张 5 步以内的用户旅程（飞书画板即可）。","main":"","output":null,"text":"学：用户故事与用户旅程——搜「用户故事 怎么写」「用户旅程图 模板」；做：给排第一的需求画一张 5 步以内的用户旅程（飞书画板即可）。","vtopic":"用户故事与用户旅程","videos":[{"t":"产品经理除了PRD，还能怎么写需求：5分钟学会用户故事！","up":"产品的方法","d":"5:07","p":16803,"bv":"BV1o24y1F7vA","note":"学会句式：作为…，我想要…，以便…。给排第一的需求写 3 条。","opt":false},{"t":"谁都能听懂，用户旅程逻辑。","up":"品牌教练_张师傅","d":"5:05","p":3198,"bv":"BV17kpR6kEEK","note":"用户旅程就是用户从开始到结束的每一步，看你画的 5 步对不对。","opt":true},{"t":"[教程] 敏捷开发，如何写用户故事","up":"uc小天","d":"7:51","p":7716,"bv":"BV1r741137Wd","note":"选看：用户故事拆分再练一练。","opt":true}]},{"n":32,"week":5,"type":"learn","learn":"竞品分析是什么——直接竞品、间接竞品、替代方案——搜「竞品分析 维度 模板」","act":"选一个你天天用的 App，列 3 个竞品 + 5 个对比维度。","main":"","output":null,"text":"学：竞品分析是什么——直接竞品、间接竞品、替代方案——搜「竞品分析 维度 模板」；做：选一个你天天用的 App，列 3 个竞品 + 5 个对比维度。","vtopic":"竞品分析怎么做","videos":[{"t":"【产品小白必看】4步助你快速输出惊艳老板的竞品分析报告｜竞品数据网站分享｜产品经理入门","up":"斯前想后来","d":"9:12","p":174766,"bv":"BV1dT4y1L7Q8","note":"记住「4 步」框架，今天照着它选 3 个竞品、定 5 个对比维度。","opt":false}]},{"n":33,"week":5,"type":"learn","learn":"竞品分析主体——先做表格对比，再写「总结与机会点」","act":"完成竞品分析初稿（对比表 + 3 条机会点）。","main":"","output":null,"text":"学：竞品分析主体——先做表格对比，再写「总结与机会点」；做：完成竞品分析初稿（对比表 + 3 条机会点）。","vtopic":"竞品分析实操（选看）","videos":[{"t":"手把手教你写竞品分析","up":"刘大大vxchanpin62","d":"19:07","p":84894,"bv":"BV1vg41137HB","note":"今天写初稿卡住时点开对照：表格怎么摆、结论怎么写。","opt":true}]},{"n":34,"week":5,"type":"learn","learn":"去人人都是产品经理（woshipm.com）读 2 篇竞品分析范文，对照自己找差距","act":"修改并定稿竞品分析。","main":"","output":null,"text":"学：去人人都是产品经理（woshipm.com）读 2 篇竞品分析范文，对照自己找差距；做：修改并定稿竞品分析。","vtopic":"竞品分析范文对照","videos":[{"t":"最烦写报告？教你四步输出高质量竞品分析","up":"殷悦Melody","d":"11:21","p":94147,"bv":"BV1ca411t7PC","note":"看完对照自己的初稿找差距：维度全不全？结论有没有依据？","opt":false}]},{"n":35,"week":5,"type":"review","learn":"","act":"","main":"定稿竞品分析；把需求清单 + 排序 + 用户故事整理成一份文档；找 Claude 汇报 + 5 题小测。","output":"竞品分析 1 篇","text":"复盘：定稿竞品分析；把需求清单 + 排序 + 用户故事整理成一份文档；找 Claude 汇报 + 5 题小测。产出：竞品分析 1 篇。"},{"n":36,"week":6,"type":"learn","learn":"PRD 是什么、包含哪些部分——背景、目标、用户故事、流程图、功能说明、异常、指标——B站搜「PRD 怎么写」「PRD 模板」","act":"看 2 份 PRD 示例，列出你自己的 PRD 目录。","main":"","output":null,"text":"学：PRD 是什么、包含哪些部分——背景、目标、用户故事、流程图、功能说明、异常、指标——B站搜「PRD 怎么写」「PRD 模板」；做：看 2 份 PRD 示例，列出你自己的 PRD 目录。","vtopic":"PRD 包含哪些部分","videos":[{"t":"PRD产品设计文档怎么写？手把手来教你。","up":"产品经理毛毛","d":"20:14","p":132925,"bv":"BV1kv4y1A7rH","note":"看完列出你自己的 PRD 目录：背景、目标、用户故事、流程图、功能说明、异常、指标。","opt":false},{"t":"产品经理零基础入门（五）产品需求文档PRD（全16集）","up":"黑马产品经理","d":"3:53:03","p":175857,"bv":"BV1kY411G7x2","note":"本周选看：写 PRD 时哪一节不会，就跳去看对应那一集。","opt":true}]},{"n":37,"week":6,"type":"learn","learn":"流程图怎么画——主流程、分支、异常——搜「产品流程图 画法」","act":"把 Day 31 的用户旅程细化成含异常分支的流程图（飞书画板 / ProcessOn）。","main":"","output":null,"text":"学：流程图怎么画——主流程、分支、异常——搜「产品流程图 画法」；做：把 Day 31 的用户旅程细化成含异常分支的流程图（飞书画板 / ProcessOn）。","vtopic":"业务流程图怎么画","videos":[{"t":"产品经理必会的业务流程及系统流程图（超详细）","up":"大田说产品经理","d":"14:45","p":14943,"bv":"BV1XHx6zDErH","note":"学「主流程 + 分支 + 异常」怎么画，今天把用户旅程细化成流程图。","opt":false},{"t":"保姆级教程！审批流程图绘制全过程演示，经典案例讲解！","up":"产品经理海绵学堂","d":"8:11","p":3406,"bv":"BV1VP411K7qn","note":"看别人动手画一遍，注意判断框和连线怎么用。","opt":true}]},{"n":38,"week":6,"type":"learn","learn":"原型工具入门——MasterGo / 即时设计 / 墨刀任选其一，B站搜「XX 新手教程」","act":"照着一个你熟悉的 App 页面临摹 1 页。","main":"","output":null,"text":"学：原型工具入门——MasterGo / 即时设计 / 墨刀任选其一，B站搜「XX 新手教程」；做：照着一个你熟悉的 App 页面临摹 1 页。","vtopic":"原型工具入门（墨刀 / MasterGo）","videos":[{"t":"墨刀快速入门教程1 10分钟快速入门墨刀","up":"茶太正经AI","d":"12:41","p":126858,"bv":"BV1JT4y197sc","note":"选一个工具（墨刀 / MasterGo / 即时设计）跟练就行，今天先临摹 1 页。","opt":false},{"t":"master go零基础入门","up":"007讲设计","d":"1:10:55","p":69095,"bv":"BV13e4y1Y7M5","note":"如果你选的是 MasterGo，看前 20 分钟就能上手画第一页。","opt":true}]},{"n":39,"week":6,"type":"learn","learn":"继续画原型","act":"画出你需求里的 3 个页面（首页、核心操作页、结果页），并补齐空状态 / 加载中 / 失败 三种状态。","main":"","output":null,"text":"学：继续画原型；做：画出你需求里的 3 个页面（首页、核心操作页、结果页），并补齐空状态 / 加载中 / 失败 三种状态。","vtopic":"低保真原型实操","videos":[{"t":"即时设计—快速制作低保真原型图","up":"六芽视觉","d":"20:45","p":21064,"bv":"BV1Hv4y1k7i1","note":"工具不同没关系，学思路：低保真原型要表达的是页面结构和跳转。","opt":false}]},{"n":40,"week":6,"type":"learn","learn":"指标体系——北极星指标、AARRR、留存 / 转化 / 成本——搜「北极星指标 案例」「AARRR 模型」","act":"给你的产品定 1 个北极星指标 + 4 个过程指标。","main":"","output":null,"text":"学：指标体系——北极星指标、AARRR、留存 / 转化 / 成本——搜「北极星指标 案例」「AARRR 模型」；做：给你的产品定 1 个北极星指标 + 4 个过程指标。","vtopic":"北极星指标与 AARRR","videos":[{"t":"学会北极星指标，搞定99% 大厂offer！实用教学！教你写简历！","up":"产品经理艺雯","d":"5:21","p":7800,"bv":"BV1JU4y127dK","note":"记住北极星指标的标准：一个能代表用户获得核心价值的指标。","opt":false},{"t":"用户运营营销模型，90%运营人都在用的AARRR","up":"101号谈职场","d":"6:38","p":9803,"bv":"BV1CA4y1S7Ep","note":"AARRR：获客、激活、留存、收入、传播，各配一个你能测的指标。","opt":true},{"t":"北极星指标究竟是什么？","up":"殷悦Melody","d":"3:35","p":4578,"bv":"BV1zY4y1H74m","note":"3 分钟小补充。","opt":true}]},{"n":41,"week":6,"type":"learn","learn":"把 PRD 写到「开发看了能开工」","act":"写完 PRD 主体，发给 AI 扮演开发向你提 5 个没写清楚的问题，再补全。","main":"","output":null,"text":"学：把 PRD 写到「开发看了能开工」；做：写完 PRD 主体，发给 AI 扮演开发向你提 5 个没写清楚的问题，再补全。","vtopic":"PRD 模板与查漏补缺","videos":[{"t":"产品必会-产品需求文档写作模板【PRD文档】","up":"产品经理远远","d":"32:04","p":24532,"bv":"BV11g411Y7dq","note":"拿着它的模板逐项对照你写的 PRD，缺什么补什么。","opt":false}]},{"n":42,"week":6,"type":"review","learn":"","act":"","main":"定稿「传统产品 PRD + 原型」；找 Claude 汇报 + 5 题小测（阶段二结束）。","output":"PRD 1 份 + 原型 3–5 页","text":"复盘：定稿「传统产品 PRD + 原型」；找 Claude 汇报 + 5 题小测（阶段二结束）。产出：PRD 1 份 + 原型 3–5 页。"},{"n":43,"week":7,"type":"learn","learn":"AI 产品和传统产品的本质区别——输出不确定、没有唯一正确答案、效果靠概率——B站搜「AI 产品经理 和传统产品经理 区别」","act":"列出传统 PRD 里哪些部分在 AI 产品里要改写。","main":"","output":null,"text":"学：AI 产品和传统产品的本质区别——输出不确定、没有唯一正确答案、效果靠概率——B站搜「AI 产品经理 和传统产品经理 区别」；做：列出传统 PRD 里哪些部分在 AI 产品里要改写。","vtopic":"AI 产品经理 vs 传统产品经理","videos":[{"t":"AI产品经理是什么、转型及核心能力要求","up":"Amber小虫","d":"6:35","p":28521,"bv":"BV1rucMzGEmW","note":"边看边记：AI 产品经理比传统 PM 多出来的能力是哪几项？","opt":false},{"t":"ai产品经理和传统产品经理的区别","up":"林木聊AI","d":"2:01","p":1340,"bv":"BV1MUwdevEsZ","note":"2 分钟快问快答，顺手记下 3 条区别。","opt":true}]},{"n":44,"week":7,"type":"learn","learn":"三种人机协作模式——Copilot（辅助）、工作流、Agent（智能体）——搜「Copilot 和 Agent 区别」","act":"把你知道的 6 个 AI 功能各归到三类里。","main":"","output":null,"text":"学：三种人机协作模式——Copilot（辅助）、工作流、Agent（智能体）——搜「Copilot 和 Agent 区别」；做：把你知道的 6 个 AI 功能各归到三类里。","vtopic":"Copilot、工作流、Agent 的区别","videos":[{"t":"AI工作流是什么？和AIAgent有什么区别和联系","up":"哈基米学知识_","d":"5:17","p":38477,"bv":"BV1Q5TN6XEri","note":"看完把你知道的 6 个 AI 功能各归到 Copilot / 工作流 / Agent 三类里。","opt":false},{"t":"什么是智能体(Agent)？什么是工作流(Workflow)？","up":"西瓜讲大模型","d":"5:47","p":28429,"bv":"BV1NDyHYsEeD","note":"换个比喻再听一遍：「工作流是流水线，Agent 是会自己拿主意的工人」。","opt":true}]},{"n":45,"week":7,"type":"learn","learn":"读 Anthropic《Building effective agents》——B站 / 知乎搜中文解读，重点看「Workflow 和 Agent 的区别」「常见模式」","act":"用 3 句话总结这篇文章。","main":"","output":null,"text":"学：读 Anthropic《Building effective agents》——B站 / 知乎搜中文解读，重点看「Workflow 和 Agent 的区别」「常见模式」；做：用 3 句话总结这篇文章。","vtopic":"精读《Building effective agents》","videos":[{"t":"Anthropic构建高效agent的第一性原理:精读《Building effective agents》①","up":"慢学AI","d":"10:49","p":10335,"bv":"BV1FAWGzVEWF","note":"重点抓两个词：Workflow（预设流程）和 Agent（模型自己决定步骤）。看完用 3 句话总结。","opt":false},{"t":"【吴恩达】给所有人的AI入门课（中英字幕）","up":"吴恩达Agents","d":"4:21:13","p":794633,"bv":"BV1NGVo6BEgu","note":"选看长课：后面几周想补 AI 通识时慢慢看。","opt":true}]},{"n":46,"week":7,"type":"learn","learn":"AI 产品的出错兜底与反馈——置信度提示、人工接管、重新生成、点赞点踩怎么用——搜「AI 产品 兜底设计」","act":"选一个你用过的 AI 功能，画出「出错时会发生什么」的流程，提 2 条改进。","main":"","output":null,"text":"学：AI 产品的出错兜底与反馈——置信度提示、人工接管、重新生成、点赞点踩怎么用——搜「AI 产品 兜底设计」；做：选一个你用过的 AI 功能，画出「出错时会发生什么」的流程，提 2 条改进。","vtopic":"AI 产品的失败兜底与反馈","videos":[{"t":"PM必看！Agent 产品的 PRD，到底应该怎么写","up":"AI产品经理养成记","d":"8:29","p":943,"bv":"BV1kQCgz8Ezz","note":"重点看「能力边界怎么画、失败路径怎么兜底」，今天画「出错时会发生什么」流程时直接用。","opt":false}]},{"n":47,"week":7,"type":"learn","learn":"拆产品五层法——用户、场景、功能、模型能力、商业模式","act":"拆第 1 个 AI 产品（豆包 / Perplexity / Notion AI），写成 1 页拆解。","main":"","output":null,"text":"学：拆产品五层法——用户、场景、功能、模型能力、商业模式；做：拆第 1 个 AI 产品（豆包 / Perplexity / Notion AI），写成 1 页拆解。","vtopic":"拆产品的方法","videos":[{"t":"产品经理必备技能 —— 如何拆解一款产品？","up":"产品海豚湾","d":"10:39","p":11755,"bv":"BV1DL411Z7Fb","note":"学拆解框架，今天拆第 1 个 AI 产品就用它。","opt":false},{"t":"产品拆解丨Notion AI和我一起拆解了小红书","up":"廖尔摩斯丨设计大侦探","d":"1:34:39","p":19618,"bv":"BV11M4y1179d","note":"选看前 25 分钟：看专业的人拆产品时会问哪些问题。","opt":true},{"t":"PM必看！做AI产品，一定要学会原子化拆解","up":"AI产品经理养成记","d":"7:28","p":379,"bv":"BV1dgUczNEq1","note":"把复杂功能拆成一个个原子能力，拆解 AI 产品时很好用。","opt":true}]},{"n":48,"week":7,"type":"learn","learn":"","act":"拆第 2、3 个 AI 产品（如 Cursor、Kimi、即梦），合成一篇「3 个 AI 产品拆解」。","main":"","output":null,"text":"做：拆第 2、3 个 AI 产品（如 Cursor、Kimi、即梦），合成一篇「3 个 AI 产品拆解」。","vtopic":"拆解 Perplexity（动手日）","videos":[{"t":"免费到Pro: 完整解锁 Perplexity 所有功能！","up":"李厂长来了","d":"11:57","p":18747,"bv":"BV1EQWNz4EJs","note":"边看边记 Perplexity 的功能清单，今天的拆解作业可以直接用。","opt":false},{"t":"PM必看！做AI产品，竞品分析不能只看界面","up":"AI产品经理养成记","d":"5:35","p":402,"bv":"BV1qUCwz8Eut","note":"做 AI 产品竞品分析要多看一层：模型能力、数据来源、成本。","opt":true}]},{"n":49,"week":7,"type":"review","learn":"","act":"","main":"拆解文章定稿（发知乎或存飞书）；找 Claude 汇报 + 5 题小测。","output":"AI 产品拆解 1 篇","text":"复盘：拆解文章定稿（发知乎或存飞书）；找 Claude 汇报 + 5 题小测。产出：AI 产品拆解 1 篇。"},{"n":50,"week":8,"type":"learn","learn":"大模型做产品的几种接法——直接 Prompt、RAG、微调、Agent——搜「Prompt RAG 微调 区别 怎么选」","act":"画一张四选一的决策树。","main":"","output":null,"text":"学：大模型做产品的几种接法——直接 Prompt、RAG、微调、Agent——搜「Prompt RAG 微调 区别 怎么选」；做：画一张四选一的决策树。","vtopic":"Prompt / RAG / 微调 / Agent 怎么选","videos":[{"t":"RAG、微调、长上下文：让AI懂业务，到底应该选哪个？","up":"图灵AI大模型","d":"6:46","p":463,"bv":"BV1YVxC6CEf1","note":"今天画「四选一决策树」的核心参考，重点看每种方式的适用条件。","opt":false},{"t":"微调和Rag的区别，面试必问！必须学！","up":"懂王Ai","d":"3:07","p":960,"bv":"BV1MTnP62ESV","note":"3 分钟把 RAG 和微调的区别记牢（面试也会问）。","opt":true},{"t":"AI大模型面试：谈一谈Prompt、RAG 和微调这三种方式的核心区别?","up":"扶安AI小课堂","d":"5:38","p":539,"bv":"BV1GLL169EJD","note":"换个角度再对一遍三者区别。","opt":true}]},{"n":51,"week":8,"type":"learn","learn":"RAG 是什么、为什么需要它（知识过时 / 私有数据 / 可溯源）——B站搜「RAG 原理 大白话」","act":"用 200 字大白话向「非技术朋友」解释 RAG。","main":"","output":null,"text":"学：RAG 是什么、为什么需要它（知识过时 / 私有数据 / 可溯源）——B站搜「RAG 原理 大白话」；做：用 200 字大白话向「非技术朋友」解释 RAG。","vtopic":"RAG 是什么、为什么需要","videos":[{"t":"RAG是什么？和大模型有什么关系？｜RAG工作原理｜向量数据库","up":"小生凡一","d":"4:48","p":47844,"bv":"BV1AKRLY4ECg","note":"记住 RAG 解决的三件事：知识过时、私有数据、可溯源。","opt":false},{"t":"【科普】到底什么是 RAG？","up":"MaxKB黑板报","d":"1:28","p":10594,"bv":"BV18g9MY2E4N","note":"90 秒版本，用来检验自己能不能讲清楚。","opt":true}]},{"n":52,"week":8,"type":"learn","learn":"RAG 流程——文档切分、向量化 Embedding、检索、重排、生成——搜「RAG 流程 每一步」「embedding 通俗解释」","act":"画一张 RAG 流程图，每一步旁标注「这一步可能出什么问题」。","main":"","output":null,"text":"学：RAG 流程——文档切分、向量化 Embedding、检索、重排、生成——搜「RAG 流程 每一步」「embedding 通俗解释」；做：画一张 RAG 流程图，每一步旁标注「这一步可能出什么问题」。","vtopic":"RAG 全流程与 Embedding","videos":[{"t":"RAG 工作机制详解——一个高质量知识库背后的技术全流程","up":"马克的技术工作坊","d":"17:02","p":483582,"bv":"BV1JLN2z4EZQ","note":"今天要画的 RAG 流程图（切分→向量化→检索→重排→生成）看这一条就够。","opt":false},{"t":"大模型靠啥理解文字？通俗解释：词嵌入embedding","up":"通俗解释","d":"4:51","p":81375,"bv":"BV1bfoQYCEHC","note":"把「向量化」搞懂：意思相近的文字，在数学空间里也靠近。","opt":true}]},{"n":53,"week":8,"type":"learn","learn":"微调（Fine-tuning）是什么、什么时候才需要、成本和缺点——搜「大模型 微调 什么时候用」","act":"各列 3 个「适合 RAG」「适合微调」的场景并写理由。","main":"","output":null,"text":"学：微调（Fine-tuning）是什么、什么时候才需要、成本和缺点——搜「大模型 微调 什么时候用」；做：各列 3 个「适合 RAG」「适合微调」的场景并写理由。","vtopic":"微调是什么、什么时候才用","videos":[{"t":"10分钟带你彻底搞懂，模型微调到底是什么？通俗易懂，小白也能轻松学会！","up":"AI大模型-白白","d":"9:27","p":4415,"bv":"BV1mPCvBUETx","note":"看完能说出：微调贵在哪、什么样的需求才值得微调。","opt":false},{"t":"大模型为什么需要微调？有哪些微调方式？","up":"ZOMI酱","d":"13:46","p":51556,"bv":"BV1fc411m7Yt","note":"稍微技术一点，选看：了解「全量微调 / LoRA」这些词大概是什么。","opt":true}]},{"n":54,"week":8,"type":"learn","learn":"Agent 原理——规划、工具调用、记忆、反思——搜「AI Agent 原理 大白话」","act":"设计一个你身边场景的 Agent（如「每周自动整理报销单」），写出步骤和用到的工具。","main":"","output":null,"text":"学：Agent 原理——规划、工具调用、记忆、反思——搜「AI Agent 原理 大白话」；做：设计一个你身边场景的 Agent（如「每周自动整理报销单」），写出步骤和用到的工具。","vtopic":"Agent 的原理（大白话）","videos":[{"t":"5分钟弄清楚什么是智能体！【给孩子的AI课10】","up":"HAI生活实验室","d":"5:48","p":31637,"bv":"BV1WaX6YZEz2","note":"零门槛版本：Agent = 大模型 + 规划 + 工具 + 记忆。","opt":false},{"t":"终于有人把“智能体”的概念给我讲明白了！","up":"悟鸣AI","d":"17:40","p":8099,"bv":"BV1V4CdBsErU","note":"想更深一点再看，重点看「反思」和「工具调用」。","opt":true}]},{"n":55,"week":8,"type":"learn","learn":"成本与延迟——token 计费、上下文越长越贵、流式输出、缓存——搜「大模型 API 计费 成本」","act":"估算你设计的 Agent 每次使用大约消耗多少 token、花多少钱。","main":"","output":null,"text":"学：成本与延迟——token 计费、上下文越长越贵、流式输出、缓存——搜「大模型 API 计费 成本」；做：估算你设计的 Agent 每次使用大约消耗多少 token、花多少钱。","vtopic":"Token 计费与成本","videos":[{"t":"理解大语言模型 token 和 API 计费规则","up":"不二小段","d":"15:10","p":8907,"bv":"BV1tF411r7M8","note":"今天估算 Agent 成本要用的就是这套计费逻辑：输入、输出、缓存分别怎么算。","opt":false},{"t":"如何买到便宜的大模型Token?","up":"第四种黑猩猩CHIMP","d":"6:23","p":281297,"bv":"BV1DxFazREFM","note":"选看：了解市场上 token 价格为什么差这么多。","opt":true}]},{"n":56,"week":8,"type":"review","learn":"","act":"","main":"RAG 流程图 + 技术选型决策树定稿，选出你最想做的 1 个场景；找 Claude 汇报 + 5 题小测。","output":"RAG 流程图 + 决策树","text":"复盘：RAG 流程图 + 技术选型决策树定稿，选出你最想做的 1 个场景；找 Claude 汇报 + 5 题小测。产出：RAG 流程图 + 决策树。"},{"n":57,"week":9,"type":"learn","learn":"为什么 AI 产品必须做评估——「感觉不错」不是标准——搜「AI 产品 评估 eval」","act":"列出你那个 AI 功能「怎样算好」的 5 条标准。","main":"","output":null,"text":"学：为什么 AI 产品必须做评估——「感觉不错」不是标准——搜「AI 产品 评估 eval」；做：列出你那个 AI 功能「怎样算好」的 5 条标准。","vtopic":"为什么 AI 产品必须做评估","videos":[{"t":"AI评估实战：50分钟，AI评估完整入门课程","up":"Easonlee的AI笔记","d":"51:48","p":1107,"bv":"BV1gXqLBXE87","note":"正好塞满 50 分钟学习时段。边听边记：评估解决什么问题、有哪些方法、有哪些坑。","opt":false}]},{"n":58,"week":9,"type":"learn","learn":"评测集怎么建——真实问题、标准答案 / 评分标准、覆盖典型与边界——搜「大模型 评测集 怎么建」","act":"为一个功能写 15 条测试用例（含 5 条刁钻问题）。","main":"","output":null,"text":"学：评测集怎么建——真实问题、标准答案 / 评分标准、覆盖典型与边界——搜「大模型 评测集 怎么建」；做：为一个功能写 15 条测试用例（含 5 条刁钻问题）。","vtopic":"评测集与吴恩达评估课","videos":[{"t":"吴恩达《评估 AI 代理 Evaluating AI Agents》中英字幕","up":"GPT中英字幕课程资源","d":"1:59:26","p":5696,"bv":"BV1HTAHebEuj","note":"选看前 30 分钟：看吴恩达怎么拆评估维度，照着他的思路给你的功能写 15 条测试用例。","opt":true}]},{"n":59,"week":9,"type":"learn","learn":"评测方式——人工评分、自动评测（用模型评模型）、A/B 测试——搜「LLM as a judge」「A/B 测试 指标」","act":"给评测集设计评分表（维度 + 1–5 分标准）。","main":"","output":null,"text":"学：评测方式——人工评分、自动评测（用模型评模型）、A/B 测试——搜「LLM as a judge」「A/B 测试 指标」；做：给评测集设计评分表（维度 + 1–5 分标准）。","vtopic":"LLM as a Judge 与评分表","videos":[{"t":"大模型评估指标怎么定？怎么写LLM as Judge Prompt&如何通过量化指标解决打分不准问题","up":"郑同学是我","d":"4:08","p":909,"bv":"BV1GPKS6LEd7","note":"看「评分标准怎么写」这一段，今天正好要设计 1–5 分评分表。","opt":false},{"t":"67-模型评审 LLM-as-a-Judge 的三个失败面","up":"人生海海聊AI","d":"14:04","p":193,"bv":"BV1if18z5EDb","note":"选看：知道自动评测会怎么出错，以后用模型评模型时才不会被坑。","opt":true}]},{"n":60,"week":9,"type":"learn","learn":"核心指标——幻觉率、任务完成率、满意度、响应延迟、单次成本","act":"写一张「指标表」（指标名、定义、目标值、怎么测）。","main":"","output":null,"text":"学：核心指标——幻觉率、任务完成率、满意度、响应延迟、单次成本；做：写一张「指标表」（指标名、定义、目标值、怎么测）。","vtopic":"评测指标：准确率、幻觉率、拒答率","videos":[{"t":"你知道用什么指标评价一个大模型的好坏吗？PPL、MMLU、MATH、GPQA、BBH…","up":"RethinkFun","d":"9:37","p":17917,"bv":"BV1LM4m127wn","note":"认识一下行业里常用的评测指标，知道它们大概在测什么就行。","opt":false},{"t":"大模型上线评测必学：准确率高不代表靠谱，结合幻觉率与拒答率，综合评估模型输出质量","up":"AI智能体原理","d":"5:26","p":558,"bv":"BV178JX6wES1","note":"直接对应今天的指标表：准确率、幻觉率、拒答率三件套。","opt":false}]},{"n":61,"week":9,"type":"learn","learn":"数据飞轮与反馈闭环——用户反馈怎么变成产品改进——搜「数据飞轮 AI 产品」","act":"画一张「反馈 → 数据 → 改进」闭环图，标出 PM 能推动的环节。","main":"","output":null,"text":"学：数据飞轮与反馈闭环——用户反馈怎么变成产品改进——搜「数据飞轮 AI 产品」；做：画一张「反馈 → 数据 → 改进」闭环图，标出 PM 能推动的环节。","vtopic":"数据飞轮与 badcase","videos":[{"t":"【数据工程】badcase 数据飞轮：三入口挖掘、按簇去重切分","up":"古希腊掌管代码的神","d":"4:51","p":323,"bv":"BV1Lrxt6uEQ8","note":"badcase 就是 AI 答错的案例。记住：坏例子是产品改进最值钱的原料。","opt":false},{"t":"Agent 上线之后：用数据飞轮驱动持续进化","up":"阿里云云原生","d":"36:34","p":841,"bv":"BV1sKsw65EuS","note":"选看前 20 分钟：看真实团队怎么把用户反馈变成「反馈→数据→改进」的闭环。","opt":true}]},{"n":62,"week":9,"type":"learn","learn":"合规与安全——个人信息保护、内容安全、AI 生成内容标识、备案——搜「生成式人工智能服务管理暂行办法」「AI生成合成内容标识办法」「算法备案」","act":"列出产品上线前要过的 5 项合规检查。","main":"","output":null,"text":"学：合规与安全——个人信息保护、内容安全、AI 生成内容标识、备案——搜「生成式人工智能服务管理暂行办法」「AI生成合成内容标识办法」「算法备案」；做：列出产品上线前要过的 5 项合规检查。","vtopic":"合规：暂行办法与内容标识","videos":[{"t":"《生成式人工智能服务管理暂行办法》解读","up":"爱智法商","d":"6:37","p":1198,"bv":"BV15u411J7Aj","note":"听 6 分钟解读，记下和你产品相关的 3–5 条要求。","opt":false},{"t":"AI生成内容的标识该如何添加？《人工智能生成合成内容标识办法》施行","up":"央视财经","d":"0:54","p":4534,"bv":"BV1b7h9zbEq8","note":"1 分钟知道：AI 生成的内容要加显式或隐式标识。","opt":true},{"t":"AI生成内容不打标就是违法！《人工智能生成合成内容标识办法》颠覆互联网AI生态","up":"扎马步的阑尾猫","d":"2:35","p":7187,"bv":"BV1C2aPzJE6f","note":"2 分钟补充：标识办法对 AI 产品意味着什么。","opt":true}]},{"n":63,"week":9,"type":"review","learn":"","act":"","main":"定稿「AI 功能评估方案」；找 Claude 汇报 + 5 题小测（阶段三结束）。","output":"评估方案 1 份（评测集 + 评分表 + 指标表）","text":"复盘：定稿「AI 功能评估方案」；找 Claude 汇报 + 5 题小测（阶段三结束）。产出：评估方案 1 份（评测集 + 评分表 + 指标表）。"},{"n":64,"week":10,"type":"learn","learn":"怎么选作品集题目——从访谈需求里挑「最痛且 AI 真能解决」的","act":"列 3 个候选，按「痛不痛 / AI 能不能 / 数据有没有」打分，定 1 个。","main":"","output":null,"text":"学：怎么选作品集题目——从访谈需求里挑「最痛且 AI 真能解决」的；做：列 3 个候选，按「痛不痛 / AI 能不能 / 数据有没有」打分，定 1 个。","vtopic":"作品集怎么选题目","videos":[{"t":"好的作品集可以提升10倍面邀概率｜作品集中必备的三类文档｜快速转行产品经理经验分享","up":"斯前想后来","d":"10:20","p":41371,"bv":"BV1NZ4y1u7xn","note":"看完知道面试官想看什么，今天选题时就往这上面靠。","opt":false}]},{"n":65,"week":10,"type":"learn","learn":"项目背景与目标怎么写——问题、目标用户、现状、成功标准","act":"写 1 页立项说明。","main":"","output":null,"text":"学：项目背景与目标怎么写——问题、目标用户、现状、成功标准；做：写 1 页立项说明。","vtopic":"立项背景与目标","videos":[{"t":"B端产品经理如何进行业务需求调研，干货满满的教学","up":"大田说产品经理","d":"12:25","p":4990,"bv":"BV1Nj411L79g","note":"选看：看别人怎么把「问题是什么」调研清楚——立项页的第一段就靠它。","opt":true}]},{"n":66,"week":10,"type":"learn","learn":"AI 方案可行性——用什么模型能力、Prompt / RAG / Agent / 微调 选哪个、为什么","act":"写技术路线选择及理由（引用 Day 50 的决策树）。","main":"","output":null,"text":"学：AI 方案可行性——用什么模型能力、Prompt / RAG / Agent / 微调 选哪个、为什么；做：写技术路线选择及理由（引用 Day 50 的决策树）。","vtopic":"AI 产品经理交付什么：三类方案","videos":[{"t":"AI产品经理到底交付什么？PRD需求文档＋Prompt、RAG、Agent三类方案拆解","up":"互联网产品小龙虾","d":"20:54","p":1244,"bv":"BV1wgkfzfEYa","note":"今天写技术路线选择时对照看：你的方案属于 Prompt / RAG / Agent 哪一类？","opt":false}]},{"n":67,"week":10,"type":"learn","learn":"竞品扫描——3–5 个已有产品 / 功能，找空位","act":"竞品对比表 + 你的差异化 3 点。","main":"","output":null,"text":"学：竞品扫描——3–5 个已有产品 / 功能，找空位；做：竞品对比表 + 你的差异化 3 点。","vtopic":"AI 产品竞品分析","videos":[{"t":"AI能帮产品经理做竞品分析到什么程度？用直播案例讲透，从流程拆解到功能取舍","up":"产品经理远远","d":"15:06","p":272,"bv":"BV1EB4w6uE64","note":"看完立刻做今天的竞品扫描：找 3–5 个已有产品，找空位。","opt":false},{"t":"PM必看！做AI产品，竞品分析不能只看界面","up":"AI产品经理养成记","d":"5:35","p":402,"bv":"BV1qUCwz8Eut","note":"选看复习：AI 竞品要多看模型能力、数据、成本这三层。","opt":true}]},{"n":68,"week":10,"type":"learn","learn":"核心流程与交互——用户从进入到拿到结果的每一步，出错怎么办","act":"画核心流程图 + 文字描述关键界面。","main":"","output":null,"text":"学：核心流程与交互——用户从进入到拿到结果的每一步，出错怎么办；做：画核心流程图 + 文字描述关键界面。","vtopic":"用 AI 做交互设计","videos":[{"t":"用AI生成交互设计的三种方法","up":"张印帅","d":"7:19","p":6223,"bv":"BV1cX4y1y7ro","note":"看个思路就行，今天重点还是画清楚核心流程和出错后的每一步。","opt":false}]},{"n":69,"week":10,"type":"learn","learn":"写 AI 版 PRD 初稿——背景、用户、方案、技术路线、交互、兜底、指标、合规","act":"写到 60% 完成度。","main":"","output":null,"text":"学：写 AI 版 PRD 初稿——背景、用户、方案、技术路线、交互、兜底、指标、合规；做：写到 60% 完成度。","vtopic":"AI 产品 PRD 怎么写","videos":[{"t":"01-如何与Ai协作把模糊想法变成能落地的PRD","up":"Panix潘尼","d":"9:52","p":20921,"bv":"BV1Ba5g6wEwU","note":"写 PRD 初稿时用得上：让 AI 帮你把想法补全、追问漏洞。","opt":false},{"t":"PM必看！Agent 产品的 PRD，到底应该怎么写","up":"AI产品经理养成记","d":"8:29","p":943,"bv":"BV1kQCgz8Ezz","note":"复习第 7 周看过的：目标怎么定、能力边界怎么画、失败路径怎么兜底。","opt":true}]},{"n":70,"week":10,"type":"review","learn":"","act":"","main":"把初稿发给 AI 扮演评审挑 5 个漏洞并修补；找 Claude 汇报 + 5 题小测。","output":"AI 产品方案初稿","text":"复盘：把初稿发给 AI 扮演评审挑 5 个漏洞并修补；找 Claude 汇报 + 5 题小测。产出：AI 产品方案初稿。"},{"n":71,"week":11,"type":"learn","learn":"Coze 扣子入门——B站搜「Coze 教程」，创建一个 Bot，配好提示词和开场白","act":"把你的产品 Prompt 骨架放进 Coze，能对话。","main":"","output":null,"text":"学：Coze 扣子入门——B站搜「Coze 教程」，创建一个 Bot，配好提示词和开场白；做：把你的产品 Prompt 骨架放进 Coze，能对话。","vtopic":"Coze 入门：认识与注册","videos":[{"t":"Coze十分钟快速入门","up":"不吃辣的Chris","d":"13:55","p":1424,"bv":"BV1ceByBpENz","note":"跟着视频注册并创建你的第一个 Bot，把产品 Prompt 骨架放进去。","opt":false},{"t":"coze零基础入门教程：认识和注册【第一天】","up":"掌舵者AI实验室","d":"4:33","p":3070,"bv":"BV1GKjSznECT","note":"注册卡住了看这个 4 分钟版。","opt":true},{"t":"扣子 Coze 从入门到精通（合集）","up":"扣子coze从入门到精通-","d":"10:14:28","p":521751,"bv":"BV1tWorBTEKm","note":"本周选看大合集：第 11 周搭 Bot 遇到具体功能不会时，按标题跳着看。","opt":true}]},{"n":72,"week":11,"type":"learn","learn":"Coze 知识库（RAG）——上传 3–5 篇资料，让 Bot 基于资料回答","act":"搭出「能查资料」的版本，测 10 个问题。","main":"","output":null,"text":"学：Coze 知识库（RAG）——上传 3–5 篇资料，让 Bot 基于资料回答；做：搭出「能查资料」的版本，测 10 个问题。","vtopic":"Coze 知识库（RAG）","videos":[{"t":"【扣子教程】知识库详解","up":"小吴爱折腾","d":"19:59","p":23634,"bv":"BV1s6jAz6E5W","note":"跟着做：上传 3–5 篇资料，让 Bot 基于资料回答，测 10 个问题。","opt":false},{"t":"打造个人的知识库｜Coze AI｜手把手教程","up":"扣子Jack","d":"6:36","p":22494,"bv":"BV15Zr7YpEzY","note":"6 分钟快速版，先看它再看上面那条也行。","opt":true},{"t":"十分钟用coze外挂知识库【RAG】","up":"hallo128","d":"22:30","p":8204,"bv":"BV1DkmEBpEeT","note":"另一种讲法，知识库回答不准时回来对照排查。","opt":true}]},{"n":73,"week":11,"type":"learn","learn":"加工作流 / 插件（联网搜索、表格等），或改用 Dify（B站搜「Dify 教程 知识库」），选一个更顺手的","act":"把核心流程串成能跑的体验。","main":"","output":null,"text":"学：加工作流 / 插件（联网搜索、表格等），或改用 Dify（B站搜「Dify 教程 知识库」），选一个更顺手的；做：把核心流程串成能跑的体验。","vtopic":"Coze 工作流 / Dify 入门","videos":[{"t":"10分钟！coze工作流教程 通俗易懂又清晰｜小白教学","up":"碳基聊AI","d":"10:34","p":244938,"bv":"BV1AxZdY2EtJ","note":"看完判断：你的产品需要「工作流」还是「单 Bot + 知识库」就够了？","opt":false},{"t":"20分钟教会你用 Dify 搭建智能知识库问答工作流","up":"大模型开发教程","d":"24:33","p":31988,"bv":"BV1bB3MzUEoL","note":"如果你想改用 Dify，跟着这条从零搭一个知识库问答工作流。","opt":true}]},{"n":74,"week":11,"type":"learn","learn":"收尾 Demo——开场引导、失败回复、使用说明","act":"找 2 位朋友试用，记录他们卡在哪。","main":"","output":null,"text":"学：收尾 Demo——开场引导、失败回复、使用说明；做：找 2 位朋友试用，记录他们卡在哪。","vtopic":"用扣子优化 Prompt 与 Demo 收尾","videos":[{"t":"提示词小白如何用扣子秒出高质量Prompt？","up":"一启-AI","d":"25:08","p":11473,"bv":"BV1XdmXYwE1f","note":"选看：收尾 Demo 时用它帮你把开场引导和失败回复的提示词再优化一轮。","opt":true}]},{"n":75,"week":11,"type":"learn","learn":"小规模评估——把 Day 58 的评测集补到 20 条，逐条跑你的原型并打分","act":"记录至少 5 个失败案例及原因。","main":"","output":null,"text":"学：小规模评估——把 Day 58 的评测集补到 20 条，逐条跑你的原型并打分；做：记录至少 5 个失败案例及原因。","vtopic":"怎么评估 RAG 系统效果","videos":[{"t":"面试官问：如何评估RAG系统的效果？","up":"AI深度幻觉","d":"12:23","p":19889,"bv":"BV1b69gB5E3h","note":"看完再去跑你的 20 条测试用例，重点看检索准不准、回答有没有依据。","opt":false}]},{"n":76,"week":11,"type":"learn","learn":"写评估报告与迭代计划——通过率、主要失败类型、下一版改什么","act":"写 1 页评估报告，并实际改 2 处 Prompt / 知识库再复测。","main":"","output":null,"text":"学：写评估报告与迭代计划——通过率、主要失败类型、下一版改什么；做：写 1 页评估报告，并实际改 2 处 Prompt / 知识库再复测。","vtopic":"Prompt 调试与迭代","videos":[{"t":"如何调Prompt?怎么调Prompt?真正有用的实操指南","up":"郑同学是我","d":"13:26","p":4247,"bv":"BV1Z9nuzfEmB","note":"对照视频的方法，把 5 个失败案例归类：是提示词问题、知识库问题还是模型能力问题？","opt":false},{"t":"Prompt 调优技巧","up":"亚马逊云科技","d":"15:34","p":4144,"bv":"BV1Vh4y1Y7Zu","note":"选看：补充几个调优技巧，改完 2 处后记得复测。","opt":true}]},{"n":77,"week":11,"type":"review","learn":"","act":"","main":"作品集项目 1 定稿——PRD 终版 + 原型链接 + 评估报告 + 改动前后对比；找 Claude 汇报 + 5 题小测。","output":"作品集项目 1","text":"复盘：作品集项目 1 定稿——PRD 终版 + 原型链接 + 评估报告 + 改动前后对比；找 Claude 汇报 + 5 题小测。产出：作品集项目 1。"},{"n":78,"week":12,"type":"learn","learn":"第二个轻量作品——「N 款同类 AI 产品横向评测」（统一测试题 + 评分表），简历加分项","act":"设计 8 道统一测试题和评分表。","main":"","output":null,"text":"学：第二个轻量作品——「N 款同类 AI 产品横向评测」（统一测试题 + 评分表），简历加分项；做：设计 8 道统一测试题和评分表。","vtopic":"AI 产品横向评测","videos":[{"t":"【横评】哪家AI的额度更耐用？我让三款桌面 AI 干了同样的3件活","up":"大老湿gg","d":"5:24","p":45309,"bv":"BV1R9CszsEn5","note":"学它的横评方法：给几款产品出同一套题、用同一把尺子打分。今天设计 8 道测试题时照着来。","opt":false},{"t":"AI也有“专业对口”？国内的5大AI到底哪个才能让你效率快一倍？","up":"爱研究的摸鱼君","d":"6:36","p":121856,"bv":"BV1aYrnB1EPL","note":"看别人横评的维度：不同任务场景下结论是否不同。","opt":true}]},{"n":79,"week":12,"type":"learn","learn":"","act":"实测 3–4 款产品并记录，写评测报告初稿（结论先行，附证据）。","main":"","output":null,"text":"做：实测 3–4 款产品并记录，写评测报告初稿（结论先行，附证据）。"},{"n":80,"week":12,"type":"learn","learn":"定稿评测报告；用飞书文档建一页「作品集入口」，把 12 周所有产出挂上去","act":"整理作品集目录。","main":"","output":null,"text":"学：定稿评测报告；用飞书文档建一页「作品集入口」，把 12 周所有产出挂上去；做：整理作品集目录。","vtopic":"作品集与 PRD 展示","videos":[{"t":"转行产品经理面试，面试官要看作品集（PRD）怎么办","up":"互联网产品小龙虾","d":"6:02","p":7645,"bv":"BV19d4y1G7tE","note":"选看：整理作品集目录时对照一下，面试官会想看哪几页。","opt":true}]},{"n":81,"week":12,"type":"learn","learn":"简历怎么写——项目导向、用结果说话（STAR：情境-任务-行动-结果）——B站 / 知乎搜「产品经理 简历 项目 怎么写」","act":"写简历初稿。","main":"","output":null,"text":"学：简历怎么写——项目导向、用结果说话（STAR：情境-任务-行动-结果）——B站 / 知乎搜「产品经理 简历 项目 怎么写」；做：写简历初稿。","vtopic":"产品经理简历怎么写","videos":[{"t":"0产品经验如何写产品简历，拿到17k产品经理offer。简历一定要会包装！","up":"互联网产品小龙虾","d":"16:52","p":9130,"bv":"BV17vs2zGEZK","note":"今天写简历初稿的主参考：用项目经历（作品集）代替工作经验。","opt":false},{"t":"19k产品offer 产品经理简历写作","up":"互联网产品小龙虾","d":"18:19","p":26575,"bv":"BV1Ws421w7Au","note":"选看：再听一份简历的逐句拆解。","opt":true}]},{"n":82,"week":12,"type":"learn","learn":"面试高频题①——AI PM 和传统 PM 的区别；怎么评估 AI 功能效果；幻觉怎么处理；Prompt / RAG / 微调怎么选","act":"每题写 3 句话答题要点。","main":"","output":null,"text":"学：面试高频题①——AI PM 和传统 PM 的区别；怎么评估 AI 功能效果；幻觉怎么处理；Prompt / RAG / 微调怎么选；做：每题写 3 句话答题要点。","vtopic":"AI 产品经理高频面试题","videos":[{"t":"AI产品经理高频面试题回答思路","up":"AI产品经理PMGao","d":"1:20:19","p":2497,"bv":"BV1G1xt6iEhF","note":"今天看前 40 分钟，把「AI PM 和传统 PM 的区别、怎么评估效果、幻觉怎么处理、技术选型」几题的答案提纲记下来；剩下的明天看。","opt":false},{"t":"AI产品经理高频面试20问，你卡在第几道❓","up":"亚慧AI产品经理","d":"2:11","p":155,"bv":"BV18TmXzNEWn","note":"2 分钟快速过一遍 20 道题，看看哪些你答不上来。","opt":true}]},{"n":83,"week":12,"type":"learn","learn":"面试高频题②——讲一个你的失败 / 迭代案例（用作品集真实经历）；为什么想做 AI PM；反问面试官什么","act":"写逐字稿提纲，再拿 Boss直聘 3 份 AI PM 的 JD 对照列短板清单。","main":"","output":null,"text":"学：面试高频题②——讲一个你的失败 / 迭代案例（用作品集真实经历）；为什么想做 AI PM；反问面试官什么；做：写逐字稿提纲，再拿 Boss直聘 3 份 AI PM 的 JD 对照列短板清单。","vtopic":"面试经验：面试官想听什么","videos":[{"t":"我是怎么拿到7家产品经理offer的？面试官最想听什么回答？","up":"斯前想后来","d":"10:17","p":260266,"bv":"BV1Gy4y1r7jf","note":"重点学「讲项目/讲失败案例」的回答结构，今天写逐字稿提纲时直接套用。","opt":false},{"t":"AI产品经理高频面试题回答思路（后半段）","up":"AI产品经理PMGao","d":"1:20:19","p":2497,"bv":"BV1G1xt6iEhF","note":"把昨天没看完的后半段看完。","opt":true}]},{"n":84,"week":12,"type":"review","learn":"","act":"","main":"结业复盘 + 模拟面试：回顾 12 周的笔记、产出、短板；找 Claude 做一次 20 分钟模拟面试 + 总测验。","output":"作品集 + 简历 + 面试题库 + 下一步计划","text":"结业复盘 + 模拟面试：回顾 12 周的笔记、产出、短板；找 Claude 做一次 20 分钟模拟面试 + 总测验。产出：作品集 + 简历 + 面试题库 + 下一步计划。"}]};
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const WD = ['周日','周一','周二','周三','周四','周五','周六'];
+const RATING = ['没懂','有点懂','基本掌握','完全掌握'];
+const TOTAL = PLAN.days.length;
+
+/* ---------- dates ---------- */
+function dayToDate(n){ return new Date(2026, 11, 18 + (n - 1)); }
+function dateToDay(d){
+  const a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const b = Date.UTC(2026, 11, 18);
+  return Math.round((a - b) / 86400000) + 1;
+}
+function todayDay(){ return dateToDay(new Date()); }
+function clampDay(n){ return Math.min(TOTAL, Math.max(1, n)); }
+function fmtDate(d){ return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function fmtShort(d){ return (d.getMonth() + 1) + '/' + d.getDate(); }
+function ymd(d){ return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+
+/* ---------- storage ---------- */
+const KEY = 'ai-pm-notes:v1';
+function blankDB(){ return { version: 1, days: {}, terms: [], prompts: [], weeks: {}, deleted: { terms: {}, prompts: {} }, backupAt: null }; }
+function normalizeDB(o){
+  const db = blankDB();
+  if(o && typeof o === 'object'){
+    if(o.days && typeof o.days === 'object') db.days = o.days;
+    if(Array.isArray(o.terms)) db.terms = o.terms;
+    if(Array.isArray(o.prompts)) db.prompts = o.prompts;
+    if(o.weeks && typeof o.weeks === 'object') db.weeks = o.weeks;
+    if(o.deleted && typeof o.deleted === 'object'){
+      if(o.deleted.terms && typeof o.deleted.terms === 'object') db.deleted.terms = o.deleted.terms;
+      if(o.deleted.prompts && typeof o.deleted.prompts === 'object') db.deleted.prompts = o.deleted.prompts;
+    }
+    if(o.backupAt) db.backupAt = o.backupAt;
+  }
+  return db;
+}
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return blankDB();
+    return normalizeDB(JSON.parse(raw));
+  }catch(e){ return blankDB(); }
+}
+let db = loadDB();
+let storageOK = true;
+let saveTimer = null;
+
+function setSaveStatus(state){
+  const el = $('#saveState');
+  if(!el) return;
+  if(state === 'saving'){ el.textContent = '保存中…'; return; }
+  const d = new Date();
+  el.textContent = '已自动保存 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function save(immediate){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+  const write = function(){
+    saveTimer = null;
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); storageOK = true; setSaveStatus('saved'); }
+    catch(e){ storageOK = false; toast('保存失败：浏览器存储不可用或已满，请先点「备份」导出'); }
+    if(!syncApplying) scheduleCloudPush();
+  };
+  if(immediate){ write(); return; }
+  setSaveStatus('saving');
+  saveTimer = setTimeout(write, 250);
+}
+
+/* ---------- 云同步（GitHub 私有仓库，实时） ---------- */
+const SYNC_KEY = 'ai-pm-sync:v1';
+const CLOUD = { owner: 'maox6321-boop', repo: 'ai-pm-notes-data', path: 'data.json' };
+const SYNC_POLL_MS = 5000;
+function loadSyncCfg(){
+  try{
+    const o = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
+    return { token: (o && typeof o.token === 'string') ? o.token : '' };
+  }catch(e){ return { token: '' }; }
+}
+let syncCfg = loadSyncCfg();
+function saveSyncCfg(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); }catch(e){} }
+let syncApplying = false; /* 应用远端合并结果时不触发上传 */
+const syncState = { busy:false, err:'', errCode:'', lastOk:0, etag:null, remoteSha:null, remoteDb:null, running:null, pending:false, force:false, pushTimer:null, timer:null, retryTimer:null };
+
+function syncErr(code, msg){ const e = new Error(msg); e.code = code; e.userMsg = msg; return e; }
+function hhmmss(ts){ const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+function cloudApiUrl(){ return 'https://api.github.com/repos/' + CLOUD.owner + '/' + CLOUD.repo + '/contents/' + CLOUD.path; }
+function cloudHeaders(token){ return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; }
+
+async function ghGetRemote(token){
+  const headers = cloudHeaders(token);
+  if(syncState.etag && syncState.remoteDb) headers['If-None-Match'] = syncState.etag;
+  let res;
+  try{ res = await fetch(cloudApiUrl(), { method: 'GET', headers: headers, cache: 'no-store' }); }
+  catch(e){ throw syncErr('net', '网络连不上 GitHub，将自动重试'); }
+  if(res.status === 304) return { notModified: true };
+  if(res.status === 401) throw syncErr('auth', 'GitHub 令牌无效、过期或已被撤销，请重新生成后粘贴');
+  if(res.status === 403) throw syncErr('perm', 'GitHub 拒绝访问：令牌缺少 repo 权限，或请求太频繁');
+  if(res.status === 404) throw syncErr('norepo', '找不到云同步仓库 ' + CLOUD.repo + '（确认它已创建，且令牌勾选了 repo）');
+  if(!res.ok) throw syncErr('http', 'GitHub 返回错误 ' + res.status + '，将自动重试');
+  const etag = res.headers.get('ETag');
+  if(etag) syncState.etag = etag;
+  let j;
+  try{ j = await res.json(); }catch(e){ throw syncErr('parse', '云端数据读取失败，将自动重试'); }
+  let doc = null;
+  try{
+    const b64 = String(j.content || '').replace(/\s+/g, '');
+    let bin;
+    try{ bin = atob(b64); }catch(e){ bin = ''; }
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    doc = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  }catch(e){ throw syncErr('parse', '云端数据格式异常，已暂停同步以保护笔记'); }
+  if(!doc || typeof doc !== 'object') throw syncErr('parse', '云端数据格式异常，已暂停同步以保护笔记');
+  return { sha: j.sha, doc: doc };
+}
+
+async function ghPutRemote(token, doc, sha){
+  const bytes = new TextEncoder().encode(JSON.stringify(doc));
+  let bin = '';
+  for(let i = 0; i < bytes.length; i += 0x8000){ bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); }
+  const body = { message: '同步笔记 ' + new Date().toISOString().replace('T', ' ').slice(0, 19) + 'Z', content: btoa(bin) };
+  if(sha) body.sha = sha;
+  const headers = cloudHeaders(token); headers['Content-Type'] = 'application/json';
+  let res;
+  try{ res = await fetch(cloudApiUrl(), { method: 'PUT', headers: headers, body: JSON.stringify(body) }); }
+  catch(e){ throw syncErr('net', '网络连不上 GitHub，将自动重试'); }
+  if(res.status === 409 || res.status === 422){ const e = syncErr('conflict', '云端刚被另一台设备更新，正在重新合并'); e.conflict = true; throw e; }
+  if(res.status === 401) throw syncErr('auth', 'GitHub 令牌无效、过期或已被撤销，请重新生成后粘贴');
+  if(res.status === 403) throw syncErr('perm', 'GitHub 拒绝写入：令牌缺少 repo 权限，或请求太频繁');
+  if(!res.ok) throw syncErr('http', '上传失败（' + res.status + '），将自动重试');
+  let j = null;
+  try{ j = await res.json(); }catch(e){}
+  return (j && j.content && j.content.sha) || null;
+}
+
+/* 合并两台设备的笔记：同一条记录谁改得晚用谁；删除用墓碑记录，不会“复活” */
+function _recTs(o){ return (o && (+o.updatedAt || +o.createdAt)) || 0; }
+function _newerRec(a, b){
+  if(!a) return b;
+  if(!b) return a;
+  const ta = _recTs(a), tb = _recTs(b);
+  if(ta !== tb) return ta > tb ? a : b;
+  const sa = JSON.stringify(a), sb = JSON.stringify(b);
+  return sa >= sb ? a : b;
+}
+function _sortedObj(o){
+  const out = {};
+  Object.keys(o).sort().forEach(function(k){ out[k] = o[k]; });
+  return out;
+}
+function _mergeList(A, B, kind){
+  const ldel = (A.deleted && A.deleted[kind]) || {};
+  const rdel = (B.deleted && B.deleted[kind]) || {};
+  const del = {};
+  Object.keys(ldel).concat(Object.keys(rdel)).forEach(function(id){
+    const t = Math.max(+ldel[id] || 0, +rdel[id] || 0);
+    if(t) del[id] = t;
+  });
+  const map = {};
+  (A[kind] || []).forEach(function(it){ if(it && it.id) map[it.id] = it; });
+  (B[kind] || []).forEach(function(it){
+    if(!it || !it.id) return;
+    map[it.id] = map[it.id] ? _newerRec(map[it.id], it) : it;
+  });
+  const out = [];
+  Object.keys(map).forEach(function(id){
+    const it = map[id];
+    const t = del[id];
+    if(t && t >= _recTs(it)) return; /* 删除发生在最后修改之后 → 保持删除 */
+    out.push(it);
+  });
+  Object.keys(del).forEach(function(id){
+    if(map[id] && _recTs(map[id]) > del[id]) delete del[id]; /* 删除后又被重新创建/修改 → 撤销墓碑 */
+  });
+  out.sort(function(a, b){ return ((+a.createdAt || 0) - (+b.createdAt || 0)) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0); });
+  return { list: out, del: del };
+}
+function mergeDB(a, b){
+  const A = normalizeDB(a), B = normalizeDB(b);
+  const out = blankDB();
+  const dk = {};
+  Object.keys(A.days).forEach(function(k){ dk[k] = 1; });
+  Object.keys(B.days).forEach(function(k){ dk[k] = 1; });
+  Object.keys(dk).sort(function(x, y){ return (+x) - (+y); }).forEach(function(k){
+    const r = _newerRec(A.days[k], B.days[k]);
+    if(r) out.days[k] = r;
+  });
+  const tl = _mergeList(A, B, 'terms');
+  const pl = _mergeList(A, B, 'prompts');
+  out.terms = tl.list; out.prompts = pl.list;
+  const wk = {};
+  Object.keys(A.weeks).forEach(function(k){ wk[k] = 1; });
+  Object.keys(B.weeks).forEach(function(k){ wk[k] = 1; });
+  Object.keys(wk).sort(function(x, y){ return (+x) - (+y); }).forEach(function(k){
+    const r = _newerRec(A.weeks[k], B.weeks[k]);
+    if(r) out.weeks[k] = r;
+  });
+  out.deleted = { terms: _sortedObj(tl.del), prompts: _sortedObj(pl.del) };
+  out.backupAt = Math.max(+A.backupAt || 0, +B.backupAt || 0) || null;
+  return out;
+}
+
+/* 重新渲染主界面时尽量保住正在输入的光标位置 */
+function renderAllPreservingFocus(){
+  const el = document.activeElement;
+  let info = null;
+  try{
+    if(el && el !== document.body && el.closest && el.closest('#view')){
+      let sel = null;
+      if(el.id) sel = '#' + el.id;
+      else if(el.dataset && el.dataset.field) sel = '#view [data-field="' + el.dataset.field + '"]';
+      else if(el.dataset && el.dataset.editField) sel = '#view [data-edit-field="' + el.dataset.editField + '"]';
+      if(sel && document.querySelector(sel) === el){
+        let s = null, e2 = null;
+        try{ s = el.selectionStart; e2 = el.selectionEnd; }catch(_e){}
+        info = { sel: sel, s: s, e: e2, scroll: el.scrollTop || 0 };
+      }
+    }
+  }catch(_e){ info = null; }
+  renderAll();
+  if(info){
+    const nel = document.querySelector(info.sel);
+    if(nel && typeof nel.focus === 'function'){
+      try{
+        nel.focus({ preventScroll: true });
+        if(info.s !== null && info.s !== undefined && typeof nel.setSelectionRange === 'function' && nel.type !== 'checkbox'){ nel.setSelectionRange(info.s, info.e); }
+        if(info.scroll) nel.scrollTop = info.scroll;
+      }catch(_e){}
+    }
+  }
+}
+
+function cloudReconcile(){
+  if(!syncCfg.token) return Promise.resolve();
+  if(syncState.running){ syncState.pending = true; return syncState.running; }
+  const token = syncCfg.token;
+  syncState.busy = true;
+  updateCloudStatus();
+  syncState.running = (async function(){
+    let retrySoon = false;
+    try{
+      const remote = await ghGetRemote(token);
+      /* 304 表示远端自上次读取后没变；但本机可能有了新改动，仍要和缓存的远端状态比一下，该上传就上传 */
+      const notMod = !!remote.notModified;
+      const rdb = notMod ? normalizeDB(syncState.remoteDb) : ((remote.doc && remote.doc.db) ? normalizeDB(remote.doc.db) : blankDB());
+      const rsha = notMod ? syncState.remoteSha : remote.sha;
+      const hasRemoteDb = notMod ? !!syncState.remoteDb : !!(remote.doc && remote.doc.db);
+      const now = Date.now();
+      if(syncState.force){
+        syncState.force = false;
+        /* 强制模式：把本机刚导入的备份设为云端唯一真相 */
+        const haveT = {}, haveP = {};
+        db.terms.forEach(function(t){ haveT[t.id] = 1; });
+        db.prompts.forEach(function(p){ haveP[p.id] = 1; });
+        rdb.terms.forEach(function(t){ if(t && t.id && !haveT[t.id]) db.deleted.terms[t.id] = now; });
+        rdb.prompts.forEach(function(p){ if(p && p.id && !haveP[p.id]) db.deleted.prompts[p.id] = now; });
+        const newSha = await ghPutRemote(token, { v: 1, updatedAt: now, db: db }, rsha);
+        syncState.etag = null;
+        syncState.remoteDb = normalizeDB(db);
+        syncState.remoteSha = newSha || syncState.remoteSha;
+        save(true);
+        toast('已用导入的内容覆盖云端笔记');
+      } else {
+        const merged = mergeDB(db, rdb);
+        const localDiff = JSON.stringify(merged) !== JSON.stringify(db);
+        const remoteDiff = !hasRemoteDb || JSON.stringify(merged) !== JSON.stringify(rdb);
+        if(localDiff){
+          db = merged;
+          syncApplying = true;
+          try{ save(true); } finally { syncApplying = false; }
+          renderAllPreservingFocus();
+          toast('已同步另一台设备的新笔记');
+        }
+        if(remoteDiff){
+          const newSha = await ghPutRemote(token, { v: 1, updatedAt: now, db: merged }, rsha);
+          syncState.etag = null;
+          syncState.remoteDb = normalizeDB(merged);
+          syncState.remoteSha = newSha || syncState.remoteSha;
+        } else if(!notMod){
+          syncState.remoteDb = rdb;
+          syncState.remoteSha = rsha;
+        }
+      }
+      syncState.err = ''; syncState.errCode = ''; syncState.lastOk = Date.now();
+    }catch(e){
+      syncState.err = (e && e.userMsg) || '网络异常，将自动重试';
+      syncState.errCode = (e && e.code) || 'net';
+      if(e && e.conflict){ syncState.pending = true; retrySoon = true; syncState.etag = null; }
+    }finally{
+      syncState.busy = false;
+      syncState.running = null;
+      updateCloudStatus();
+      if(syncState.pending){
+        syncState.pending = false;
+        clearTimeout(syncState.retryTimer);
+        syncState.retryTimer = setTimeout(cloudReconcile, retrySoon ? 350 : 900);
+      }
+    }
+  })();
+  return syncState.running;
+}
+
+function scheduleCloudPush(){
+  if(!syncCfg.token) return;
+  if(syncState.pushTimer) clearTimeout(syncState.pushTimer);
+  syncState.pushTimer = setTimeout(function(){ syncState.pushTimer = null; cloudReconcile(); }, 700);
+}
+
+function cloudStatusText(){
+  if(!syncCfg.token) return '未开启';
+  if(syncState.err){
+    const hard = /^(auth|perm|norepo|parse)$/.test(syncState.errCode);
+    return '同步失败：' + syncState.err + (hard ? '' : '（会自动重试）');
+  }
+  if(syncState.busy) return '同步中…';
+  if(syncState.lastOk) return '已开启 · 最近同步 ' + hhmmss(syncState.lastOk) + ' · 每 ' + Math.round(SYNC_POLL_MS / 1000) + ' 秒自动检查';
+  return '已开启 · 正在连接…';
+}
+function updateCloudStatus(){
+  const btn = $('#btnSync');
+  if(btn){
+    btn.classList.toggle('sync-on', !!syncCfg.token && !syncState.err);
+    btn.classList.toggle('sync-err', !!syncCfg.token && !!syncState.err);
+    btn.title = !syncCfg.token ? '手机 ⇄ 电脑同步：云同步 / 手动复制' : (syncState.err ? '云同步出错：' + syncState.err : '云同步已开启' + (syncState.lastOk ? ' · 最近同步 ' + hhmmss(syncState.lastOk) : ''));
+  }
+  const dot = $('#cloudDot'), st = $('#cloudStatus'), wrap = $('#cloudStatusWrap');
+  if(!dot || !st) return;
+  st.textContent = cloudStatusText();
+  dot.className = 'cloud-dot' + (!syncCfg.token ? '' : syncState.err ? ' err' : (syncState.busy || !syncState.lastOk) ? ' wait' : ' on');
+  if(wrap) wrap.classList.toggle('err', !!syncCfg.token && !!syncState.err);
+}
+function cloudBoxHtml(){
+  if(!syncCfg.token){
+    return '<h4><span class="cloud-dot" id="cloudDot"></span><span>云同步（实时）</span></h4>' +
+      '<p class="cloud-status" id="cloudStatusWrap"><span id="cloudStatus">' + esc(cloudStatusText()) + '</span></p>' +
+      '<span class="hint">在这台设备粘贴一次 GitHub 令牌并开启（手机、电脑各粘贴一次），之后不用再管。令牌只保存在这台设备的浏览器里，用来读写你私有的同步仓库。</span>' +
+      '<input type="text" class="cloud-token" id="cloudToken" placeholder="粘贴 GitHub 令牌（ghp_ 开头）" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="GitHub 令牌">' +
+      '<div class="sync-btns"><button class="btn primary" type="button" id="cloudConnect">开启云同步</button></div>';
+  }
+  return '<h4><span class="cloud-dot" id="cloudDot"></span><span>云同步（实时）</span></h4>' +
+    '<p class="cloud-status" id="cloudStatusWrap"><span id="cloudStatus">' + esc(cloudStatusText()) + '</span></p>' +
+    '<span class="hint">自动同步已开启：这台设备保存后自动上传；另一台设备的改动通常几秒内出现在这里。</span>' +
+    '<div class="sync-btns"><button class="btn" type="button" id="cloudNow">立即同步</button><button class="btn ghost" type="button" id="cloudOff">关闭云同步</button></div>';
+}
+function refreshCloudBox(){
+  const box = $('#cloudBox');
+  if(!box) return;
+  box.innerHTML = cloudBoxHtml();
+  updateCloudStatus();
+}
+function connectCloud(token){
+  token = String(token || '').trim();
+  if(!token){ toast('先把 GitHub 令牌粘贴进来'); return; }
+  syncCfg.token = token; saveSyncCfg();
+  syncState.err = ''; syncState.errCode = ''; syncState.etag = null; syncState.remoteSha = null; syncState.remoteDb = null; syncState.lastOk = 0; syncState.force = false; syncState.pending = false;
+  refreshCloudBox();
+  startCloudTimer();
+  cloudReconcile().then(function(){
+    updateCloudStatus();
+    if(!syncState.err) toast('云同步已开启：笔记会自动在设备间同步');
+    else toast('令牌已保存，但连接失败：' + syncState.err);
+  });
+}
+function disconnectCloud(){
+  syncCfg.token = ''; saveSyncCfg();
+  if(syncState.timer){ clearInterval(syncState.timer); syncState.timer = null; }
+  if(syncState.pushTimer){ clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+  if(syncState.retryTimer){ clearTimeout(syncState.retryTimer); syncState.retryTimer = null; }
+  syncState.err = ''; syncState.errCode = ''; syncState.etag = null; syncState.remoteSha = null; syncState.remoteDb = null; syncState.lastOk = 0; syncState.pending = false; syncState.force = false;
+  updateCloudStatus(); refreshCloudBox();
+  toast('已在这台设备关闭云同步（云端和其他设备不受影响）');
+}
+function cloudForcePush(){
+  if(!syncCfg.token) return;
+  if(syncState.pushTimer){ clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+  syncState.etag = null;
+  syncState.force = true;
+  cloudReconcile();
+}
+function startCloudTimer(){
+  if(syncState.timer) clearInterval(syncState.timer);
+  syncState.timer = setInterval(function(){
+    if(document.hidden) return;
+    if(syncState.err && /^(auth|perm|norepo|parse)$/.test(syncState.errCode)) return; /* 令牌/仓库问题自动重试没用 */
+    cloudReconcile();
+  }, SYNC_POLL_MS);
+}
+function startCloudSync(){
+  /* 支持一次性链接 #sync=令牌 ：打开即自动开启，并把地址里的令牌抹掉 */
+  try{
+    const m = (location.hash || '').match(/(?:^#|&)sync=([^&]+)/);
+    if(m){
+      const tk = decodeURIComponent(m[1]).trim();
+      if(tk){
+        syncCfg.token = tk; saveSyncCfg();
+        try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ location.hash = ''; }
+      }
+    }
+  }catch(e){}
+  if(!syncCfg.token){ updateCloudStatus(); return; }
+  startCloudTimer();
+  cloudReconcile().then(updateCloudStatus);
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible' && syncCfg.token) cloudReconcile();
+});
+window.addEventListener('online', function(){ if(syncCfg.token) cloudReconcile(); });
+window.addEventListener('focus', function(){ if(syncCfg.token) cloudReconcile(); });
+
+/* ---------- state ---------- */
+const ui = {
+  view: 'today',
+  day: clampDay(todayDay()),
+  recQuery: '', recFilter: 'all',
+  videoQuery: '',
+  termQuery: '', editingTerm: null,
+  promptQuery: '', editingPrompt: null,
+  week: Math.min(12, Math.max(1, Math.ceil(clampDay(todayDay()) / 7)))
+};
+
+/* ---------- data helpers ---------- */
+function ensureDay(n){
+  if(!db.days[n]){
+    db.days[n] = { done:false, learned:'', question:'', resolved:false, idea:'', extra:'', rating:0, updatedAt:0 };
+  }
+  return db.days[n];
+}
+function getDay(n){ return db.days[n] || {}; }
+/* 删除术语 / Prompt 时留一个“墓碑”，云同步时另一台设备才知道它被删了 */
+function bury(kind, id){
+  if(!db.deleted) db.deleted = { terms: {}, prompts: {} };
+  if(!db.deleted[kind]) db.deleted[kind] = {};
+  db.deleted[kind][id] = Date.now();
+}
+function hasNote(r){
+  return !!(r && ((r.learned||'').trim() || (r.question||'').trim() || (r.idea||'').trim() || (r.extra||'').trim()));
+}
+function isDone(n){ return !!(db.days[n] && db.days[n].done); }
+function stats(){
+  let done = 0, notes = 0, questions = 0;
+  for(let n = 1; n <= TOTAL; n++){
+    const r = db.days[n];
+    if(!r) continue;
+    if(r.done) done++;
+    if(hasNote(r)) notes++;
+    if((r.question||'').trim() && !r.resolved) questions++;
+  }
+  const td = todayDay();
+  let cur = td;
+  if(!isDone(td)) cur = td - 1;
+  if(td > TOTAL) cur = TOTAL;
+  let streak = 0;
+  while(cur >= 1 && isDone(cur)){ streak++; cur--; }
+  return { done, notes, questions, streak, terms: db.terms.length, prompts: db.prompts.length };
+}
+function weekOf(n){ return PLAN.weeks[PLAN.days[n - 1].week - 1]; }
+function weekDaysRange(wn){ const d1 = (wn - 1) * 7 + 1; return [d1, d1 + 6]; }
+
+/* ---------- toast & copy & download ---------- */
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function copyText(text){
+  return new Promise(resolve => {
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(() => resolve(true), () => resolve(fallbackCopy(text)));
+    } else {
+      resolve(fallbackCopy(text));
+    }
+  });
+}
+function fallbackCopy(text){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }catch(e){ return false; }
+}
+function showCopyDialog(text, title){
+  const old = $('#copyDlg');
+  if(old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'copyDlg'; d.className = 'modal';
+  d.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true" aria-label="手动复制">' +
+    '<h3>' + esc(title || '手动复制') + '</h3>' +
+    '<p class="hint" style="margin:0">浏览器不允许自动复制，文本已全选，按 Ctrl+C 复制即可。</p>' +
+    '<textarea id="copyDlgText" rows="6" readonly aria-label="待复制文本"></textarea>' +
+    '<div class="row-btns" style="justify-content:flex-end; margin-top:12px"><button class="btn primary sm" type="button" data-close="1">关闭</button></div>' +
+  '</div>';
+  document.body.appendChild(d);
+  const ta = d.querySelector('textarea');
+  ta.value = text; ta.focus(); ta.select();
+  d.addEventListener('click', function(e){ if(e.target === d || e.target.dataset.close) d.remove(); });
+}
+function download(filename, text, mime){
+  const blob = new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+}
+/* 桌面程序（pywebview）桥接：用系统「另存为 / 打开」对话框代替浏览器下载 */
+function hasDesktopBridge(){
+  return !!(window.pywebview && window.pywebview.api && window.pywebview.api.save_file);
+}
+function desktopSave(filename, text, okPrefix){
+  window.pywebview.api.save_file(filename, text).then(function(res){
+    if(res && res.ok){ toast(okPrefix + '：' + res.path); }
+    else if(res && res.canceled){ /* 用户取消 */ }
+    else { toast('保存失败：' + ((res && res.error) || '未知错误')); }
+  }).catch(function(){ toast('保存失败'); });
+}
+
+/* ---------- overview ---------- */
+function renderOverview(){
+  const s = stats();
+  const pct = Math.round(s.done / TOTAL * 100);
+  $('#overview').innerHTML =
+    '<div class="tile">' +
+      '<div class="tile-label">总进度</div>' +
+      '<div class="tile-value">' + s.done + '<span>/ ' + TOTAL + ' 天</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '</div>' +
+    '<div class="tile">' +
+      '<div class="tile-label">连续打卡</div>' +
+      '<div class="tile-value">' + s.streak + '<span> 天</span></div>' +
+      '<div class="tile-sub">' + (s.streak ? '保持住，别断' : '学完 2 小时记得打卡') + '</div>' +
+    '</div>' +
+    '<div class="tile">' +
+      '<div class="tile-label">学习笔记</div>' +
+      '<div class="tile-value">' + s.notes + '<span> 篇</span></div>' +
+      '<div class="tile-sub">' + (s.questions ? s.questions + ' 个疑问待找 Claude 解答' : '疑问都解决了') + '</div>' +
+    '</div>' +
+    '<div class="tile">' +
+      '<div class="tile-label">术语 · PROMPT</div>' +
+      '<div class="tile-value">' + s.terms + '<span> 词</span> · ' + s.prompts + '<span> 条</span></div>' +
+      '<div class="tile-sub">术语表 / Prompt 库</div>' +
+    '</div>';
+  renderBackupNote();
+}
+function renderBackupNote(){
+  const el = $('#backupNote');
+  if(!el) return;
+  if(db.backupAt){
+    const d = new Date(db.backupAt);
+    el.textContent = '上次备份：' + fmtDate(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  } else {
+    el.textContent = '尚未备份过';
+  }
+}
+
+/* ---------- today view ---------- */
+const STARTERS = {
+  learned: [
+    '今天学了___，用大白话说是___。',
+    '我原来以为___，其实___。',
+    '今天记住的 3 个词：___、___、___。',
+    '用一句话讲给别人听：___。'
+  ],
+  question: [
+    '___ 和 ___ 有什么区别？',
+    '如果___，会怎么样？',
+    '为什么___？',
+    '我还是不太明白___。'
+  ],
+  idea: [
+    '做___功能时，可以用上今天学的___。',
+    '如果用户___，产品可以___。',
+    '我常用的___ App 好像就有这个问题：___。'
+  ]
+};
+function starterHtml(target){
+  return '<div class="starters"><span class="starters-label">不会写？点一句填空：</span>' +
+    STARTERS[target].map(function(s){
+      return '<button type="button" class="starter" data-action="use-starter" data-target="' + target + '" data-text="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('') +
+  '</div>';
+}
+function taskHtml(d){
+  let h = '';
+  if(d.learn && d.act){
+    h += '<div class="task-row"><div class="task-tag">学<small>50 分钟</small></div><p>' + esc(d.learn) + '</p></div>';
+    h += '<div class="task-row"><div class="task-tag">做<small>30 分钟</small></div><p>' + esc(d.act) + '</p></div>';
+  } else if(d.act){
+    h += '<div class="task-row"><div class="task-tag">做<small>动手</small></div><p>' + esc(d.act) + '</p></div>';
+  } else {
+    const rtag = d.n === TOTAL ? '<div class="task-tag">结业<small>复盘 + 模拟面试</small></div>' : '<div class="task-tag">复盘<small>补作业 + 小测</small></div>';
+    h += '<div class="task-row">' + rtag + '<p>' + esc(d.main) + '</p></div>';
+  }
+  if(d.output){
+    h += '<div class="dc-output"><span>产出</span>' + esc(d.output) + '</div>';
+  }
+  return h;
+}
+function fmtPlay(p){
+  if(p == null || isNaN(p)) return '';
+  if(p >= 100000000) return (p / 100000000).toFixed(1).replace(/\.0$/, '') + ' 亿播放';
+  if(p >= 10000) return (p / 10000).toFixed(1).replace(/\.0$/, '') + ' 万播放';
+  return p + ' 播放';
+}
+function videoListHtml(d, rec, cls){
+  const watched = rec.videosWatched || {};
+  return (d.videos || []).map(function(v){
+    const on = !!watched[v.bv];
+    return '<div class="' + cls + (on ? ' watched' : '') + '">' +
+      '<span class="v-play" aria-hidden="true">▶</span>' +
+      '<span class="v-main">' +
+        '<a class="v-title" href="https://www.bilibili.com/video/' + esc(v.bv) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + '</a>' +
+        '<span class="v-meta"><span class="v-tag' + (v.opt ? ' opt' : '') + '">' + (v.opt ? '选看' : '主看') + '</span><span>' + esc(v.up) + '</span><span>' + esc(v.d) + '</span>' + (v.p ? '<span>' + fmtPlay(v.p) + '</span>' : '') + '</span>' +
+        (v.note ? '<span class="v-note">看点：' + esc(v.note) + '</span>' : '') +
+      '</span>' +
+      '<button type="button" class="v-watch' + (on ? ' on' : '') + '" data-action="toggle-watch" data-day="' + d.n + '" data-bv="' + esc(v.bv) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ 已看' : '标记已看') + '</button>' +
+    '</div>';
+  }).join('');
+}
+function videoBlockHtml(d, rec){
+  let h = '<div class="dc-videos"><div class="dc-videos-head">今日视频<span>先看视频，再做「做」，最后写笔记</span></div>';
+  if(d.videos && d.videos.length){
+    h += videoListHtml(d, rec, 'video');
+  } else {
+    h += '<div class="dc-videos-empty">' + (d.type === 'review' ? '复盘日不安排新视频：把本周没看完的视频补完，再整理笔记、来找我小测。' : '今天以动手为主，没有新视频；需要参考时看本周其他天的视频即可。') + '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+function renderToday(){
+  const n = ui.day;
+  const d = PLAN.days[n - 1];
+  const wk = PLAN.weeks[d.week - 1];
+  const ph = PLAN.phases[wk.phase - 1];
+  const date = dayToDate(n);
+  const rec = getDay(n);
+  const td = todayDay();
+  const targetToday = clampDay(td);
+
+  let banner = '';
+  if(td < 1){
+    banner = '<div class="notice">计划从 ' + fmtDate(dayToDate(1)) + '（明天）开始。今天可以先熟悉界面，或者提前把 Day 1 的任务看一遍。</div>';
+  } else if(td > TOTAL){
+    banner = '<div class="notice">84 天计划已经走完。你可以回看任意一天，或点右上角「导出 Markdown」存档。</div>';
+  }
+
+  const opts = PLAN.days.map(function(x){
+    return '<option value="' + x.n + '"' + (x.n === n ? ' selected' : '') + '>Day ' + x.n + ' · ' + fmtShort(dayToDate(x.n)) + ' · ' + esc(PLAN.weeks[x.week - 1].title) + '</option>';
+  }).join('');
+
+  const savedText = rec.updatedAt ? ('已保存 ' + (function(){ const t = new Date(rec.updatedAt); return pad2(t.getHours()) + ':' + pad2(t.getMinutes()); })()) : '内容自动保存在本机';
+
+  const html =
+    banner +
+    '<section class="daycard' + (d.type === 'review' ? ' is-review' : '') + '">' +
+      '<div class="dc-top">' +
+        '<div class="dc-id">' +
+          '<div class="dc-num">DAY ' + pad2(n) + '</div>' +
+          '<div>' +
+            '<div class="dc-date">' + fmtDate(date) + ' · ' + WD[date.getDay()] + '</div>' +
+            '<div class="dc-week">第 ' + wk.n + ' 周 · ' + esc(wk.title) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dc-nav">' +
+          '<button class="icon-btn" type="button" data-action="prev-day" aria-label="前一天"' + (n <= 1 ? ' disabled' : '') + '>&larr;</button>' +
+          (n !== targetToday ? '<button class="chip-btn" type="button" data-action="goto-today">回到今天</button>' : '') +
+          '<button class="icon-btn" type="button" data-action="next-day" aria-label="后一天"' + (n >= TOTAL ? ' disabled' : '') + '>&rarr;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dc-badges">' +
+        '<span class="badge">' + esc(ph.short) + '</span>' +
+        '<span class="badge' + (d.type === 'review' ? ' warm' : '') + '">' + (d.type === 'review' ? '复盘日' : '学习日') + '</span>' +
+        (rec.rating ? '<span class="badge">掌握：' + RATING[rec.rating - 1] + '</span>' : '') +
+        (hasNote(rec) ? '<span class="badge">已写笔记</span>' : '') +
+      '</div>' +
+      '<div class="dc-task">' + taskHtml(d) + '</div>' +
+      videoBlockHtml(d, rec) +
+      '<div class="dc-foot">' +
+        '<button class="checkin' + (rec.done ? ' done' : '') + '" type="button" data-action="toggle-done" aria-pressed="' + (rec.done ? 'true' : 'false') + '">' +
+          '<span class="checkin-box">' + (rec.done ? '✓' : '') + '</span>' + (rec.done ? '已完成打卡' : '完成今日打卡') +
+        '</button>' +
+        '<label class="jump">跳到 <select data-field="day-jump" aria-label="选择 Day">' + opts + '</select></label>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="card noteform">' +
+      '<div class="card-head">' +
+        '<h2>今日笔记 <span class="muted">Day ' + n + '</span></h2>' +
+        '<span class="save-state" id="saveState">' + savedText + '</span>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="f-learned"><b>① 今天学了什么</b><span class="hint">用 1–3 句话概括，能讲给别人听就说明学会了；一句话也算笔记</span></label>' +
+        starterHtml('learned') +
+        '<textarea id="f-learned" data-field="learned" rows="3" placeholder="今天学了……">' + esc(rec.learned || '') + '</textarea>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="f-question"><b>② 一个疑问</b><span class="hint">没懂的地方、想追问的问题，学完直接复制给我；实在没有就写「暂无」</span></label>' +
+        starterHtml('question') +
+        '<textarea id="f-question" data-field="question" rows="2" placeholder="我还不太明白……">' + esc(rec.question || '') + '</textarea>' +
+        '<label class="check-line"><input type="checkbox" data-field="resolved"' + (rec.resolved ? ' checked' : '') + '> 这个疑问已经找 Claude 解答了</label>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="f-idea"><b>③ 一个能用在产品里的点</b><span class="hint">今天学的东西，能用在什么场景、解决什么问题；想不出来就写「暂无」</span></label>' +
+        starterHtml('idea') +
+        '<textarea id="f-idea" data-field="idea" rows="2" placeholder="比如：……">' + esc(rec.idea || '') + '</textarea>' +
+      '</div>' +
+      '<div class="field">' +
+        '<div class="label-row" style="margin-bottom:6px"><b style="font-size:14.5px">掌握程度</b></div>' +
+        '<div class="rating" role="radiogroup" aria-label="掌握程度">' +
+          RATING.map(function(t, i){
+            const on = rec.rating === i + 1;
+            return '<button type="button" class="rate' + (on ? ' on' : '') + '" data-action="set-rating" data-rating="' + (i + 1) + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">' + t + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="f-extra"><b>补充笔记 <span class="opt">（可选）</span></b><span class="hint">关键词、链接、课上的例子都放这里</span></label>' +
+        '<textarea id="f-extra" data-field="extra" rows="3" placeholder="随手记……">' + esc(rec.extra || '') + '</textarea>' +
+      '</div>' +
+      '<div class="form-foot">' +
+        '<button class="btn primary" type="button" data-action="copy-report">复制今日汇报</button>' +
+        '<span class="foot-hint">复制后粘贴给 Claude，我会从最简单的题开始考你</span>' +
+      '</div>' +
+    '</section>';
+
+  $('#view').innerHTML = html;
+}
+
+/* ---------- records view ---------- */
+function renderRecords(){
+  $('#view').innerHTML =
+    '<div class="panel-head"><h2>全部记录</h2><span class="muted">点击任意一天可查看或补写笔记</span></div>' +
+    '<div class="toolbar">' +
+      '<input type="search" data-field="rec-query" placeholder="搜索笔记、任务、关键词" value="' + esc(ui.recQuery) + '" autocomplete="off" aria-label="搜索记录">' +
+      '<div class="filters">' +
+        [['all','全部'],['done','已打卡'],['notes','有笔记'],['question','有疑问']].map(function(x){
+          return '<button type="button" class="fchip' + (ui.recFilter === x[0] ? ' on' : '') + '" data-action="rec-filter" data-filter="' + x[0] + '">' + x[1] + '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+    '<div id="recList"></div>';
+  renderRecordsList();
+}
+function matchRec(d, r){
+  if(ui.recFilter === 'done' && !r.done) return false;
+  if(ui.recFilter === 'notes' && !hasNote(r)) return false;
+  if(ui.recFilter === 'question' && !((r.question || '').trim() && !r.resolved)) return false;
+  const q = ui.recQuery.trim().toLowerCase();
+  if(!q) return true;
+  const hay = [d.text, d.learn, d.act, d.main, r.learned, r.question, r.idea, r.extra, 'day ' + d.n, 'day' + d.n].filter(Boolean).join(' ').toLowerCase();
+  return hay.indexOf(q) >= 0;
+}
+function renderRecordsList(){
+  const box = $('#recList');
+  if(!box) return;
+  let html = '';
+  let total = 0;
+  for(let w = 1; w <= 12; w++){
+    const wk = PLAN.weeks[w - 1];
+    const [d1, d7] = weekDaysRange(w);
+    let rows = '';
+    for(let n = d1; n <= d7; n++){
+      const d = PLAN.days[n - 1];
+      const r = getDay(n);
+      if(!matchRec(d, r)) continue;
+      total++;
+      const dt = dayToDate(n);
+      const empty = !r.done && !hasNote(r);
+      const ex = ((r.learned || '') + '').trim() || ((r.idea || '') + '').trim() || ((r.question || '') + '').trim() || ((r.extra || '') + '').trim();
+      rows +=
+        '<button type="button" class="rec' + (empty ? ' is-empty' : '') + '" data-action="open-day" data-day="' + n + '">' +
+          '<span class="rec-day">Day ' + n + '</span>' +
+          '<span class="rec-date">' + fmtShort(dt) + ' ' + WD[dt.getDay()] + '</span>' +
+          '<span class="rec-ex">' + (empty ? '还没写笔记' : esc(ex) || '已打卡，还没写笔记') + '</span>' +
+          '<span class="rec-badges">' +
+            (r.done ? '<span class="pill ok">✓ 已打卡</span>' : '') +
+            ((r.question || '').trim() && !r.resolved ? '<span class="pill warn">? 有疑问</span>' : '') +
+            (r.rating ? '<span class="pill">' + RATING[r.rating - 1] + '</span>' : '') +
+          '</span>' +
+        '</button>';
+    }
+    if(rows){
+      html += '<div class="rec-week">第 ' + wk.n + ' 周 · ' + esc(wk.title) + '</div>' + rows;
+    }
+  }
+  if(!total){
+    html = '<div class="empty">没有符合条件的记录。<br>试试换个关键词，或者把筛选切回「全部」。</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- videos view ---------- */
+function videoTotal(){
+  let total = 0, watched = 0;
+  PLAN.days.forEach(function(d){
+    const w = (db.days[d.n] || {}).videosWatched || {};
+    (d.videos || []).forEach(function(v){ total++; if(w[v.bv]) watched++; });
+  });
+  return { total: total, watched: watched };
+}
+function renderVideos(){
+  const tv = videoTotal();
+  $('#view').innerHTML =
+    '<div class="panel-head"><h2>视频清单</h2><span class="muted">「主看」优先、「选看」加餐，点标题去 B 站打开 · 已看 ' + tv.watched + ' / ' + tv.total + ' 个</span></div>' +
+    '<div class="toolbar"><input type="search" data-field="video-query" placeholder="搜索视频标题、UP主、看点" value="' + esc(ui.videoQuery) + '" autocomplete="off" aria-label="搜索视频"></div>' +
+    '<div id="videoList"></div>';
+  renderVideoList();
+}
+function renderVideoList(){
+  const box = $('#videoList');
+  if(!box) return;
+  const q = ui.videoQuery.trim().toLowerCase();
+  let html = '';
+  let total = 0;
+  for(let w = 1; w <= 12; w++){
+    const wk = PLAN.weeks[w - 1];
+    const [d1, d7] = weekDaysRange(w);
+    let rows = '';
+    for(let n = d1; n <= d7; n++){
+      const d = PLAN.days[n - 1];
+      if(!d.videos || !d.videos.length) continue;
+      const vids = d.videos.filter(function(v){
+        if(!q) return true;
+        const hay = [v.t, v.up, v.note, d.vtopic, 'day ' + n, 'day' + n].filter(Boolean).join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+      if(!vids.length) continue;
+      total += vids.length;
+      const rec = getDay(n);
+      const dt = dayToDate(n);
+      const doneCount = vids.filter(function(v){ return (rec.videosWatched || {})[v.bv]; }).length;
+      rows += '<div class="vday">' +
+        '<div class="vday-head"><span>Day ' + n + ' · ' + fmtShort(dt) + ' ' + WD[dt.getDay()] + ' · ' + esc(d.vtopic || wk.title) + (doneCount === vids.length ? ' · 已看完' : '') + '</span>' +
+        '<a href="#" data-action="open-day" data-day="' + n + '">去写笔记 →</a></div>' +
+        videoListHtml({ n: n, videos: vids }, rec, 'vcard') +
+      '</div>';
+    }
+    if(rows) html += '<div class="rec-week">第 ' + wk.n + ' 周 · ' + esc(wk.title) + '</div>' + rows;
+  }
+  if(!total){
+    html = '<div class="empty">没有符合条件的视频。<br>换个关键词试试，或点「今日笔记」查看当天的视频。</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- terms view ---------- */
+function renderTerms(){
+  $('#view').innerHTML =
+    '<div class="panel-head"><h2>术语表</h2><span class="muted">用自己的话解释一遍，才算真的懂了 · 共 ' + db.terms.length + ' 个</span></div>' +
+    '<div class="card add-card">' +
+      '<div class="add-row">' +
+        '<input type="text" id="termInput" placeholder="术语，如：幻觉" maxlength="40" autocomplete="off" aria-label="术语">' +
+        '<input type="text" id="termDefInput" placeholder="用一句话解释它" maxlength="200" autocomplete="off" aria-label="一句话解释">' +
+        '<button class="btn primary" type="button" data-action="add-term">添加术语</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="toolbar"><input type="search" data-field="term-query" placeholder="搜索术语或解释" value="' + esc(ui.termQuery) + '" autocomplete="off" aria-label="搜索术语"></div>' +
+    '<div id="termList"></div>';
+  renderTermList();
+}
+function renderTermList(){
+  const box = $('#termList');
+  if(!box) return;
+  if(!db.terms.length){
+    box.innerHTML = '<div class="empty">还没有术语。学完 Day 1 就可以把 token、幻觉、上下文窗口这些词加进来，<br>用你自己的话写解释，比抄定义有用得多。</div>';
+    return;
+  }
+  const q = ui.termQuery.trim().toLowerCase();
+  const items = db.terms.filter(function(t){
+    return !q || (t.term || '').toLowerCase().indexOf(q) >= 0 || (t.def || '').toLowerCase().indexOf(q) >= 0;
+  });
+  if(!items.length){
+    box.innerHTML = '<div class="empty">没有找到匹配「' + esc(ui.termQuery) + '」的术语。</div>';
+    return;
+  }
+  box.innerHTML = items.map(function(t){
+    if(ui.editingTerm === t.id){
+      return '<div class="term editing">' +
+        '<div class="term-main">' +
+          '<input type="text" data-edit-field="term" value="' + esc(t.term) + '" maxlength="40" aria-label="术语">' +
+          '<input type="text" data-edit-field="def" value="' + esc(t.def || '') + '" maxlength="200" aria-label="解释" style="margin-top:8px">' +
+        '</div>' +
+        '<div class="row-btns"><button class="btn primary sm" type="button" data-action="term-save" data-id="' + t.id + '">保存</button>' +
+        '<button class="btn ghost sm" type="button" data-action="term-cancel">取消</button></div>' +
+      '</div>';
+    }
+    return '<div class="term' + (t.mastered ? ' mastered' : '') + '">' +
+      '<div class="term-main">' +
+        '<div class="term-name">' + esc(t.term) + (t.mastered ? ' <span class="pill ok">已掌握</span>' : '') + '</div>' +
+        '<div class="term-def">' + esc(t.def || '') + '</div>' +
+      '</div>' +
+      '<div class="row-btns">' +
+        '<button class="btn sm' + (t.mastered ? '' : ' ghost') + '" type="button" data-action="term-mastery" data-id="' + t.id + '">' + (t.mastered ? '✓ 已掌握' : '标记掌握') + '</button>' +
+        '<button class="btn ghost sm" type="button" data-action="term-edit" data-id="' + t.id + '">编辑</button>' +
+        '<button class="btn ghost sm danger" type="button" data-action="term-del" data-id="' + t.id + '">删除</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  if(ui.editingTerm){
+    const inp = box.querySelector('[data-edit-field="term"]');
+    if(inp) inp.focus();
+  }
+}
+
+/* ---------- prompts view ---------- */
+function renderPrompts(){
+  $('#view').innerHTML =
+    '<div class="panel-head"><h2>Prompt 库</h2><span class="muted">把好用的提示词存下来，随时取用 · 共 ' + db.prompts.length + ' 条</span></div>' +
+    '<div class="card add-card">' +
+      '<div class="pform">' +
+        '<div class="add-row" style="grid-template-columns:1fr 1fr">' +
+          '<input type="text" id="promptTitle" placeholder="名称，如：四要素改写" maxlength="60" autocomplete="off" aria-label="Prompt 名称">' +
+          '<input type="text" id="promptNote" placeholder="备注（可选）：用途 / 适用模型 / 效果" maxlength="120" autocomplete="off" aria-label="备注">' +
+        '</div>' +
+        '<textarea id="promptContent" rows="3" placeholder="提示词正文……" aria-label="提示词正文"></textarea>' +
+        '<div class="pform-foot"><button class="btn primary" type="button" data-action="add-prompt">保存到 Prompt 库</button></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="toolbar"><input type="search" data-field="prompt-query" placeholder="搜索 Prompt" value="' + esc(ui.promptQuery) + '" autocomplete="off" aria-label="搜索 Prompt"></div>' +
+    '<div id="promptList"></div>';
+  renderPromptList();
+}
+function renderPromptList(){
+  const box = $('#promptList');
+  if(!box) return;
+  if(!db.prompts.length){
+    box.innerHTML = '<div class="empty">还没有保存 Prompt。第 2 周每天都会打磨提示词，<br>把最好用的那几条存在这里，以后直接复制。</div>';
+    return;
+  }
+  const q = ui.promptQuery.trim().toLowerCase();
+  const items = db.prompts.filter(function(p){
+    return !q || (p.title || '').toLowerCase().indexOf(q) >= 0 || (p.content || '').toLowerCase().indexOf(q) >= 0 || (p.note || '').toLowerCase().indexOf(q) >= 0;
+  });
+  if(!items.length){
+    box.innerHTML = '<div class="empty">没有找到匹配「' + esc(ui.promptQuery) + '」的 Prompt。</div>';
+    return;
+  }
+  box.innerHTML = items.map(function(p){
+    if(ui.editingPrompt === p.id){
+      return '<article class="prompt">' +
+        '<div class="pform">' +
+          '<input type="text" data-edit-field="title" value="' + esc(p.title || '') + '" maxlength="60" aria-label="Prompt 名称">' +
+          '<input type="text" data-edit-field="note" value="' + esc(p.note || '') + '" maxlength="120" aria-label="备注">' +
+          '<textarea data-edit-field="content" rows="4" aria-label="提示词正文">' + esc(p.content || '') + '</textarea>' +
+          '<div class="pform-foot" style="justify-content:flex-start; gap:6px">' +
+            '<button class="btn primary sm" type="button" data-action="prompt-save" data-id="' + p.id + '">保存</button>' +
+            '<button class="btn ghost sm" type="button" data-action="prompt-cancel">取消</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+    return '<article class="prompt">' +
+      '<div class="prompt-head"><h3>' + esc(p.title || '未命名') + '</h3>' + (p.note ? '<span class="pill">' + esc(p.note) + '</span>' : '') + '</div>' +
+      '<pre class="prompt-body">' + esc(p.content || '') + '</pre>' +
+      '<div class="row-btns">' +
+        '<button class="btn sm" type="button" data-action="prompt-copy" data-id="' + p.id + '">复制</button>' +
+        '<button class="btn ghost sm" type="button" data-action="prompt-edit" data-id="' + p.id + '">编辑</button>' +
+        '<button class="btn ghost sm danger" type="button" data-action="prompt-del" data-id="' + p.id + '">删除</button>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+  if(ui.editingPrompt){
+    const inp = box.querySelector('[data-edit-field="title"]');
+    if(inp) inp.focus();
+  }
+}
+
+/* ---------- weeks view ---------- */
+function renderWeeks(){
+  const w = PLAN.weeks[ui.week - 1];
+  const ph = PLAN.phases[w.phase - 1];
+  const [d1, d7] = weekDaysRange(w.n);
+  const td = todayDay();
+  const grid = PLAN.weeks.map(function(wk){
+    const [s] = weekDaysRange(wk.n);
+    let dots = '';
+    for(let i = 0; i < 7; i++){
+      const n = s + i;
+      const r = getDay(n);
+      const cls = ['dot'];
+      if(hasNote(r)) cls.push('note');
+      if(r.done) cls.push('done');
+      if(td >= 1 && td <= TOTAL && n === td) cls.push('today');
+      dots += '<span class="' + cls.join(' ') + '"></span>';
+    }
+    const tag = wk.phase === 1 ? '一' : wk.phase === 2 ? '二' : wk.phase === 3 ? '三' : '四';
+    return '<button type="button" class="wk' + (wk.n === ui.week ? ' on' : '') + '" data-action="pick-week" data-week="' + wk.n + '" aria-pressed="' + (wk.n === ui.week ? 'true' : 'false') + '">' +
+      '<span class="wk-top"><span>第 ' + wk.n + ' 周</span><span class="wk-tag">阶段' + tag + '</span></span>' +
+      '<span class="wk-name">' + esc(wk.title) + '</span>' +
+      '<span class="wk-dots">' + dots + '</span>' +
+    '</button>';
+  }).join('');
+
+  let dayRows = '';
+  for(let n = d1; n <= d7; n++){
+    const d = PLAN.days[n - 1];
+    const r = getDay(n);
+    const dt = dayToDate(n);
+    const short = d.learn || d.act || d.main || '';
+    const st = [];
+    if(r.done) st.push('<span class="pill ok">✓ 已打卡</span>');
+    if((r.question || '').trim() && !r.resolved) st.push('<span class="pill warn">? 疑问</span>');
+    if(r.rating) st.push('<span class="pill">' + RATING[r.rating - 1] + '</span>');
+    dayRows += '<button type="button" class="wk-day" data-action="open-day" data-day="' + n + '">' +
+      '<span class="wk-day-num">Day ' + n + '</span>' +
+      '<span class="wk-day-date">' + fmtShort(dt) + ' ' + WD[dt.getDay()] + (d.type === 'review' ? ' · 复盘' : '') + '</span>' +
+      '<span class="wk-day-text">' + esc(short) + '</span>' +
+      '<span class="wk-day-st">' + st.join('') + '</span>' +
+    '</button>';
+  }
+
+  const d7def = PLAN.days[d7 - 1];
+  const summary = ((db.weeks[w.n] || {}).summary) || '';
+
+  $('#view').innerHTML =
+    '<div class="panel-head"><h2>周复盘</h2><span class="muted">绿点 = 已打卡 · 黄点 = 写了笔记 · 红圈 = 今天</span></div>' +
+    '<div class="weekgrid">' + grid + '</div>' +
+    '<section class="card" style="margin-top:0">' +
+      '<div class="wk-head">' +
+        '<h2>第 ' + w.n + ' 周 · ' + esc(w.title) + '</h2>' +
+        '<span class="wk-meta">' + esc(ph.name) + ' · Day ' + d1 + '–' + d7 + ' · ' + fmtShort(dayToDate(d1)) + '–' + fmtShort(dayToDate(d7)) + '</span>' +
+      '</div>' +
+      '<div class="wk-days">' + dayRows + '</div>' +
+      (d7def.output ? '<div class="wk-output"><b>本周产出</b>' + esc(d7def.output) + '</div>' : '') +
+      '<div class="field wk-note">' +
+        '<label for="f-weeksum"><b>本周小结</b><span class="hint">第 7 天复盘时写：最大的收获 / 还没搞懂的地方 / 下周要补的</span></label>' +
+        '<textarea id="f-weeksum" data-field="week-summary" rows="4" placeholder="这周最大的收获是……还没搞懂的是……">' + esc(summary) + '</textarea>' +
+      '</div>' +
+    '</section>';
+}
+
+/* ---------- render dispatcher ---------- */
+function renderView(){
+  if(ui.view === 'today') renderToday();
+  else if(ui.view === 'records') renderRecords();
+  else if(ui.view === 'videos') renderVideos();
+  else if(ui.view === 'terms') renderTerms();
+  else if(ui.view === 'prompts') renderPrompts();
+  else if(ui.view === 'weeks') renderWeeks();
+}
+function renderTabs(){
+  $$('#tabs .tab').forEach(function(b){
+    b.setAttribute('aria-selected', b.dataset.view === ui.view ? 'true' : 'false');
+  });
+}
+function setDay(n){
+  ui.day = clampDay(n);
+  renderToday();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderAll(){
+  renderTabs();
+  renderOverview();
+  renderView();
+}
+
+/* ---------- report & exports ---------- */
+function buildReport(n){
+  const r = getDay(n);
+  const dt = dayToDate(n);
+  const L = [];
+  L.push('【Day ' + n + ' · ' + fmtShort(dt) + ' ' + WD[dt.getDay()] + '】今天学完了');
+  L.push('学了什么：' + ((r.learned || '').trim() || '（还没写）'));
+  L.push('一个疑问：' + ((r.question || '').trim() || '（暂时没有）'));
+  L.push('能用在产品里的点：' + ((r.idea || '').trim() || '（还没写）'));
+  return L.join('\n');
+}
+function buildMarkdown(){
+  const L = [];
+  const s = stats();
+  const now = new Date();
+  L.push('# AI 产品经理 · 学习笔记');
+  L.push('');
+  L.push('> 导出时间：' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + '　已打卡 ' + s.done + '/' + TOTAL + ' 天　笔记 ' + s.notes + ' 篇');
+  L.push('');
+  L.push('## 每日笔记');
+  L.push('');
+  let any = false;
+  PLAN.days.forEach(function(d){
+    const r = getDay(d.n);
+    if(!r.done && !hasNote(r)) return;
+    any = true;
+    const dt = dayToDate(d.n);
+    const wk = PLAN.weeks[d.week - 1];
+    L.push('### Day ' + d.n + ' · ' + fmtDate(dt) + ' ' + WD[dt.getDay()] + ' · 第 ' + wk.n + ' 周 ' + wk.title);
+    L.push('');
+    L.push('- 状态：' + (r.done ? '已打卡' : '未打卡') + (r.rating ? ' · 掌握：' + RATING[r.rating - 1] : ''));
+    L.push('- 今日任务：' + d.text);
+    if(d.videos && d.videos.length){
+      L.push('- 今日视频：' + d.videos.map(function(v){ return (v.opt ? '（选看）' : '') + v.t + '（' + v.up + '，' + v.d + '）https://www.bilibili.com/video/' + v.bv; }).join('；'));
+    }
+    if((r.learned || '').trim()) L.push('- 今天学了什么：' + r.learned.trim());
+    if((r.question || '').trim()) L.push('- 一个疑问：' + r.question.trim() + (r.resolved ? '（已解答）' : ''));
+    if((r.idea || '').trim()) L.push('- 能用在产品里的点：' + r.idea.trim());
+    if((r.extra || '').trim()) L.push('- 补充笔记：' + r.extra.trim().replace(/\n+/g, ' / '));
+    L.push('');
+  });
+  if(!any){ L.push('（还没有笔记）'); L.push(''); }
+  L.push('## 术语表');
+  L.push('');
+  if(db.terms.length){
+    db.terms.forEach(function(t){ L.push('- **' + t.term + '**：' + (t.def || '') + (t.mastered ? '（已掌握）' : '')); });
+  } else { L.push('（还没有术语）'); }
+  L.push('');
+  L.push('## Prompt 库');
+  L.push('');
+  if(db.prompts.length){
+    db.prompts.forEach(function(p){
+      L.push('### ' + (p.title || '未命名'));
+      if(p.note) L.push('备注：' + p.note);
+      L.push('');
+      (p.content || '').split(/\r?\n/).forEach(function(line){ L.push('> ' + line); });
+      L.push('');
+    });
+  } else { L.push('（还没有 Prompt）'); L.push(''); }
+  L.push('## 周复盘');
+  L.push('');
+  const ws = PLAN.weeks.filter(function(w){ return (((db.weeks[w.n] || {}).summary) || '').trim(); });
+  if(ws.length){
+    ws.forEach(function(w){
+      L.push('### 第 ' + w.n + ' 周 · ' + w.title);
+      L.push('');
+      L.push(((db.weeks[w.n] || {}).summary || '').trim());
+      L.push('');
+    });
+  } else { L.push('（还没有周小结）'); L.push(''); }
+  return L.join('\n');
+}
+function doExportJSON(){
+  db.backupAt = Date.now();
+  save(true);
+  renderBackupNote();
+  const filename = 'AI-PM学习笔记-备份-' + ymd(new Date()) + '.json';
+  const text = JSON.stringify(db, null, 2);
+  if(hasDesktopBridge()){ desktopSave(filename, text, '备份已保存'); return; }
+  download(filename, text, 'application/json');
+  toast('备份文件已下载');
+}
+function doExportMd(){
+  const filename = 'AI-PM学习笔记-' + ymd(new Date()) + '.md';
+  const text = buildMarkdown();
+  if(hasDesktopBridge()){ desktopSave(filename, text, 'Markdown 已保存'); return; }
+  download(filename, text, 'text/markdown');
+  toast('Markdown 已导出');
+}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click', function(e){
+  const b = e.target.closest('.tab');
+  if(!b) return;
+  ui.view = b.dataset.view;
+  renderTabs();
+  renderView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('#view').addEventListener('click', function(e){
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  if(btn.tagName === 'A') e.preventDefault();
+  const a = btn.dataset.action;
+  if(a === 'toggle-watch'){
+    const dayN = +btn.dataset.day, bv = btn.dataset.bv;
+    const rec = ensureDay(dayN);
+    rec.videosWatched = rec.videosWatched || {};
+    const nowOn = !rec.videosWatched[bv];
+    if(nowOn){ rec.videosWatched[bv] = true; } else { delete rec.videosWatched[bv]; }
+    rec.updatedAt = Date.now();
+    save(true);
+    if(ui.view === 'videos'){ renderVideos(); } else { renderToday(); }
+    toast(nowOn ? '已标记：视频看完了' : '已取消「已看」标记');
+    return;
+  }
+  if(a === 'prev-day'){ setDay(ui.day - 1); return; }
+  if(a === 'next-day'){ setDay(ui.day + 1); return; }
+  if(a === 'goto-today'){ setDay(clampDay(todayDay())); return; }
+  if(a === 'use-starter'){
+    const target = btn.dataset.target;
+    const ta = $('#f-' + target);
+    if(!ta) return;
+    const text = btn.dataset.text || '';
+    const sep = ta.value.trim() ? '\n' : '';
+    ta.value = ta.value.replace(/\s+$/, '') + sep + text;
+    const rec = ensureDay(ui.day);
+    rec[target] = ta.value; rec.updatedAt = Date.now();
+    save(); renderOverview();
+    ta.focus();
+    const start = ta.value.length - text.length;
+    const rel = text.indexOf('___');
+    if(rel >= 0){ ta.setSelectionRange(start + rel, start + rel + 3); }
+    else { ta.setSelectionRange(ta.value.length, ta.value.length); }
+    return;
+  }
+  if(a === 'toggle-done'){
+    const rec = ensureDay(ui.day);
+    rec.done = !rec.done; rec.updatedAt = Date.now();
+    save(true); renderToday(); renderOverview();
+    toast(rec.done ? '打卡成功，今天又前进了一步' : '已取消打卡');
+    return;
+  }
+  if(a === 'set-rating'){
+    const v = +btn.dataset.rating;
+    const rec = ensureDay(ui.day);
+    rec.rating = rec.rating === v ? 0 : v; rec.updatedAt = Date.now();
+    save(true); renderToday();
+    return;
+  }
+  if(a === 'copy-report'){
+    const r = getDay(ui.day);
+    const has = [r.learned, r.question, r.idea].some(function(s){ return (s || '').trim(); });
+    if(!has){ toast('先写点内容再复制吧'); return; }
+    const report = buildReport(ui.day);
+    copyText(report).then(function(ok){
+      if(ok){ toast('已复制，去粘贴给 Claude 吧'); }
+      else { showCopyDialog(report, '复制今日汇报'); }
+    });
+    return;
+  }
+  if(a === 'open-day'){
+    ui.day = +btn.dataset.day; ui.view = 'today';
+    renderTabs(); renderToday();
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  if(a === 'rec-filter'){
+    ui.recFilter = btn.dataset.filter;
+    $$('.fchip').forEach(function(c){ c.classList.toggle('on', c.dataset.filter === ui.recFilter); });
+    renderRecordsList();
+    return;
+  }
+  if(a === 'add-term'){
+    const t = $('#termInput'), dd = $('#termDefInput');
+    const term = t.value.trim();
+    if(!term){ toast('先写下术语名称'); t.focus(); return; }
+    db.terms.push({ id: uid(), term: term, def: dd.value.trim(), mastered: false, createdAt: Date.now(), updatedAt: Date.now() });
+    save(); renderTerms(); renderOverview();
+    toast('已添加术语');
+    return;
+  }
+  if(a === 'term-del'){
+    const t = db.terms.find(function(x){ return x.id === btn.dataset.id; });
+    if(!t) return;
+    if(!confirm('删除术语「' + t.term + '」？')) return;
+    bury('terms', t.id);
+    db.terms = db.terms.filter(function(x){ return x.id !== t.id; });
+    save(true); renderTerms(); renderOverview(); toast('已删除');
+    return;
+  }
+  if(a === 'term-edit'){ ui.editingTerm = btn.dataset.id; renderTermList(); return; }
+  if(a === 'term-cancel'){ ui.editingTerm = null; renderTermList(); return; }
+  if(a === 'term-save'){
+    const t = db.terms.find(function(x){ return x.id === btn.dataset.id; });
+    if(!t) return;
+    const card = btn.closest('.term');
+    const term = card.querySelector('[data-edit-field="term"]').value.trim();
+    const def = card.querySelector('[data-edit-field="def"]').value.trim();
+    if(!term){ toast('术语不能为空'); return; }
+    t.term = term; t.def = def; t.updatedAt = Date.now(); ui.editingTerm = null;
+    save(true); renderTermList(); toast('已保存');
+    return;
+  }
+  if(a === 'term-mastery'){
+    const t = db.terms.find(function(x){ return x.id === btn.dataset.id; });
+    if(!t) return;
+    t.mastered = !t.mastered;
+    t.updatedAt = Date.now();
+    save(true); renderTermList();
+    return;
+  }
+  if(a === 'add-prompt'){
+    const title = $('#promptTitle').value.trim();
+    const note = $('#promptNote').value.trim();
+    const content = $('#promptContent').value.trim();
+    if(!content){ toast('提示词正文不能为空'); $('#promptContent').focus(); return; }
+    db.prompts.push({ id: uid(), title: title || '未命名', content: content, note: note, createdAt: Date.now(), updatedAt: Date.now() });
+    save(); renderPrompts(); renderOverview();
+    toast('已保存到 Prompt 库');
+    return;
+  }
+  if(a === 'prompt-copy'){
+    const p = db.prompts.find(function(x){ return x.id === btn.dataset.id; });
+    if(!p) return;
+    copyText(p.content || '').then(function(ok){
+      if(ok){ toast('已复制 Prompt'); }
+      else { showCopyDialog(p.content || '', '复制 Prompt'); }
+    });
+    return;
+  }
+  if(a === 'prompt-del'){
+    const p = db.prompts.find(function(x){ return x.id === btn.dataset.id; });
+    if(!p) return;
+    if(!confirm('删除 Prompt「' + (p.title || '未命名') + '」？')) return;
+    bury('prompts', p.id);
+    db.prompts = db.prompts.filter(function(x){ return x.id !== p.id; });
+    save(true); renderPrompts(); renderOverview(); toast('已删除');
+    return;
+  }
+  if(a === 'prompt-edit'){ ui.editingPrompt = btn.dataset.id; renderPromptList(); return; }
+  if(a === 'prompt-cancel'){ ui.editingPrompt = null; renderPromptList(); return; }
+  if(a === 'prompt-save'){
+    const p = db.prompts.find(function(x){ return x.id === btn.dataset.id; });
+    if(!p) return;
+    const card = btn.closest('.prompt');
+    const content = card.querySelector('[data-edit-field="content"]').value.trim();
+    if(!content){ toast('提示词正文不能为空'); return; }
+    p.title = card.querySelector('[data-edit-field="title"]').value.trim() || '未命名';
+    p.note = card.querySelector('[data-edit-field="note"]').value.trim();
+    p.content = content;
+    p.updatedAt = Date.now();
+    ui.editingPrompt = null;
+    save(true); renderPromptList(); toast('已保存');
+    return;
+  }
+  if(a === 'pick-week'){ ui.week = +btn.dataset.week; renderWeeks(); return; }
+});
+
+$('#view').addEventListener('input', function(e){
+  const t = e.target;
+  const f = t.dataset.field;
+  if(!f) return;
+  if(f === 'learned' || f === 'question' || f === 'idea' || f === 'extra'){
+    const rec = ensureDay(ui.day);
+    rec[f] = t.value; rec.updatedAt = Date.now();
+    save(); renderOverview();
+    return;
+  }
+  if(f === 'term-query'){ ui.termQuery = t.value; renderTermList(); return; }
+  if(f === 'rec-query'){ ui.recQuery = t.value; renderRecordsList(); return; }
+  if(f === 'video-query'){ ui.videoQuery = t.value; renderVideoList(); return; }
+  if(f === 'prompt-query'){ ui.promptQuery = t.value; renderPromptList(); return; }
+  if(f === 'week-summary'){
+    if(!db.weeks[ui.week]) db.weeks[ui.week] = {};
+    db.weeks[ui.week].summary = t.value; db.weeks[ui.week].updatedAt = Date.now();
+    save();
+    return;
+  }
+});
+
+$('#view').addEventListener('change', function(e){
+  const t = e.target;
+  const f = t.dataset.field;
+  if(f === 'resolved'){
+    const rec = ensureDay(ui.day);
+    rec.resolved = t.checked; rec.updatedAt = Date.now();
+    save(); renderOverview();
+    return;
+  }
+  if(f === 'day-jump'){
+    ui.day = clampDay(+t.value);
+    renderToday();
+    return;
+  }
+});
+
+$('#view').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && (e.target.id === 'termInput' || e.target.id === 'termDefInput')){
+    e.preventDefault();
+    const b = $('[data-action="add-term"]');
+    if(b) b.click();
+  }
+});
+
+$('#btnExport').addEventListener('click', doExportJSON);
+$('#btnExportMd').addEventListener('click', doExportMd);
+function importJSONText(text){
+  let o;
+  try{ o = JSON.parse(String(text).trim()); }
+  catch(err){ toast('导入失败：内容不是有效的备份文本（要整段一起复制）'); return false; }
+  if(!o || typeof o !== 'object' || !o.days || !Array.isArray(o.terms) || !Array.isArray(o.prompts)){
+    toast('导入失败：这不是本应用导出的备份内容');
+    return false;
+  }
+  if(!confirm('导入会覆盖当前所有笔记，确定继续吗？')) return false;
+  const fresh = normalizeDB(o);
+  /* 覆盖导入：把导入内容的修改时间全部更新到现在，云端合并时以它为准 */
+  const now = Date.now();
+  Object.keys(fresh.days).forEach(function(k){ if(fresh.days[k] && typeof fresh.days[k] === 'object') fresh.days[k].updatedAt = now; });
+  Object.keys(fresh.weeks).forEach(function(k){ if(fresh.weeks[k] && typeof fresh.weeks[k] === 'object') fresh.weeks[k].updatedAt = now; });
+  fresh.terms.forEach(function(t){ if(t && typeof t === 'object') t.updatedAt = now; });
+  fresh.prompts.forEach(function(p){ if(p && typeof p === 'object') p.updatedAt = now; });
+  db = fresh;
+  save(true);
+  renderAll();
+  toast('导入成功，笔记已更新');
+  if(syncCfg.token) cloudForcePush();
+  return true;
+}
+function showSyncDialog(){
+  const old = $('#syncDlg');
+  if(old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'syncDlg'; d.className = 'modal';
+  d.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true" aria-label="手机和电脑同步">' +
+    '<h3>手机 ⇄ 电脑 同步</h3>' +
+    '<p class="sync-note">开启下面的「云同步」后，这台设备和你的其他设备会自动互通：任何一边保存笔记，几秒内另一边就会出现；按天合并，不会互相覆盖。</p>' +
+    '<div class="cloud-box" id="cloudBox">' + cloudBoxHtml() + '</div>' +
+    '<details class="sync-details"><summary>没有网络 / 不想用云同步：手动复制粘贴</summary>' +
+      '<p class="sync-note">笔记只保存在各自的浏览器里，两台设备不会自动互通。换设备时按下面两步走一遍，另一台的笔记就和这台完全一样了。推荐用微信的「文件传输助手」发给自己。</p>' +
+      '<div class="sync-step"><h4>① 在这台设备：把笔记复制出来</h4><span class="hint">点「复制」，然后粘贴到微信「文件传输助手」发给自己。</span>' +
+        '<textarea id="syncOut" rows="4" readonly aria-label="本机笔记备份文本"></textarea>' +
+        '<div class="sync-btns"><button class="btn primary" type="button" id="syncCopy">复制</button><button class="btn" type="button" id="syncCopyAll">全选文本</button></div></div>' +
+      '<div class="sync-step"><h4>② 在另一台设备：粘贴进来覆盖</h4><span class="hint">把刚才复制的那段文字（以 { 开头、以 } 结尾）整段粘贴到下面，再点「导入到本机」。</span>' +
+        '<textarea id="syncIn" rows="4" placeholder="在这里长按 → 粘贴" aria-label="粘贴备份文本"></textarea>' +
+        '<div class="sync-btns"><button class="btn primary" type="button" id="syncImport">导入到本机（覆盖）</button></div></div>' +
+    '</details>' +
+    '<div class="row-btns" style="justify-content:flex-end; margin-top:14px"><button class="btn" type="button" data-close="1">关闭</button></div>' +
+  '</div>';
+  document.body.appendChild(d);
+  const out = d.querySelector('#syncOut');
+  out.value = JSON.stringify(db);
+  updateCloudStatus();
+  d.querySelector('#cloudBox').addEventListener('click', function(e){
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.id === 'cloudConnect'){
+      const ta = d.querySelector('#cloudToken');
+      const tk = ta ? ta.value.trim() : '';
+      if(!tk){ toast('先把 GitHub 令牌粘贴进来'); if(ta) ta.focus(); return; }
+      connectCloud(tk);
+    } else if(b.id === 'cloudNow'){
+      syncState.err = ''; syncState.errCode = ''; syncState.etag = null;
+      cloudReconcile().then(function(){
+        updateCloudStatus();
+        toast(syncState.err ? '同步失败：' + syncState.err : '已同步 · ' + hhmmss(syncState.lastOk));
+      });
+    } else if(b.id === 'cloudOff'){
+      if(!confirm('关闭这台设备的云同步？\n（只是这台设备不再自动同步，云端数据和其他设备不受影响）')) return;
+      disconnectCloud();
+    }
+  });
+  d.querySelector('#syncCopy').addEventListener('click', function(){
+    copyText(out.value).then(function(ok){
+      if(ok){ toast('已复制，去微信粘贴发送给「文件传输助手」'); }
+      else { out.focus(); out.select(); toast('自动复制没成功：文本已选中，请长按它点「复制」'); }
+    });
+  });
+  d.querySelector('#syncCopyAll').addEventListener('click', function(){
+    out.focus();
+    try{ out.setSelectionRange(0, out.value.length); }catch(e){ out.select(); }
+  });
+  d.querySelector('#syncImport').addEventListener('click', function(){
+    const t = d.querySelector('#syncIn').value.trim();
+    if(!t){ toast('先把另一台设备复制的那段文字粘贴进来'); return; }
+    if(importJSONText(t)){ d.remove(); }
+  });
+  d.addEventListener('click', function(e){ if(e.target === d || e.target.dataset.close) d.remove(); });
+}
+$('#btnSync').addEventListener('click', showSyncDialog);
+$('#btnImport').addEventListener('click', function(){
+  if(hasDesktopBridge()){
+    window.pywebview.api.open_file().then(function(res){
+      if(res && res.ok){ importJSONText(res.content); }
+      else if(res && !res.canceled){ toast('打开失败：' + (res.error || '未知错误')); }
+    }).catch(function(){ toast('打开文件失败'); });
+    return;
+  }
+  $('#fileImport').click();
+});
+$('#fileImport').addEventListener('change', function(e){
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){ importJSONText(reader.result); };
+  reader.readAsText(file);
+});
+
+window.addEventListener('beforeunload', function(){
+  if(saveTimer !== null){
+    clearTimeout(saveTimer); saveTimer = null;
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+  }
+});
+
+/* fallback if localStorage is blocked entirely */
+(function testStorage(){
+  try{ localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); storageOK = true; }
+  catch(e){
+    storageOK = false;
+    setTimeout(function(){ toast('当前浏览器禁用了本地存储，笔记无法保存，请换用 Edge 或 Chrome 打开'); }, 800);
+  }
+})();
+
+renderAll();
+startCloudSync();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>

@@ -584,6 +584,7 @@ textarea:focus, input[type=text]:focus, input[type=search]:focus{outline:none; b
     <button class="tab" role="tab" data-view="prompts" type="button">Prompt 库</button>
     <button class="tab" role="tab" data-view="weeks" type="button">周复盘</button>
     <button class="tab" role="tab" data-view="boss" type="button">👔 老板派活</button>
+    <button class="tab" role="tab" data-view="career" type="button">🎯 入职项目</button>
   </nav>
 
   <main id="view"></main>
@@ -1829,7 +1830,7 @@ async function checkBossStatus(force){
       else bossStatus = { state: 'err', text: String((r && r.error) || '未知错误').slice(0, 160), version: '' };
     }
   } finally { bossStatusCalling = false; }
-  if(ui.view === 'boss' && !bossBusy.taskId) renderBoss();
+  if((ui.view === 'boss' || ui.view === 'career') && !bossBusy.taskId) renderBoss();
 }
 function bossConnHtml(){
   if(bossStatus.state === 'ok') return '<span class="cloud-dot on"></span>已接入本机 Claude' + (bossStatus.version ? '（' + esc(bossStatus.version) + '）' : '') + '：老板和 NPC 由 Claude 扮演';
@@ -1948,17 +1949,17 @@ async function bossOpen(id){
   for(let i = 0; i < parts.length; i++){
     if(i > 0){
       bossTyping = { id: id, npc: '老板' };
-      if(ui.view === 'boss' && ui.bossTask === id) renderBoss();
+      if((ui.view === 'boss' || ui.view === 'career') && ui.bossTask === id) renderBoss();
       await new Promise(function(r){ setTimeout(r, 850 + Math.min(900, parts[i].length * 10)); });
       bossTyping = null;
     }
     rec.messages.push({ role: 'boss', npc: '老板', text: parts[i], at: Date.now(), kind: 'task' });
     rec.updatedAt = Date.now(); touchSim();
-    if(ui.view === 'boss' && ui.bossTask === id){ renderBoss(); scrollBossChatIntoView(); }
+    if((ui.view === 'boss' || ui.view === 'career') && ui.bossTask === id){ renderBoss(); scrollBossChatIntoView(); }
   }
   if(failed && bossStatus.state === 'ok') rec.messages.push({ role: 'npc', npc: '系统', text: '（老板这条消息生成失败：' + (res.error || '未知错误') + '，先用预设话术）', at: Date.now() });
   rec.updatedAt = Date.now(); touchSim();
-  if(ui.view === 'boss'){ renderBoss(); scrollBossChatIntoView(); }
+  if(ui.view === 'boss' || ui.view === 'career'){ renderBoss(); scrollBossChatIntoView(); }
 }
 async function bossAsk(id, npc, text){
   const def = simTaskDef(id); if(!def) return;
@@ -2094,11 +2095,13 @@ function scrollBossChatIntoView(){
 function openBossTask(id){
   const def = simTaskDef(id); if(!def) return;
   if(!simUnlocked(id)){ toast('先通过上一个任务，老板才会派这个（或在「设置」里开启自由模式）'); return; }
-  ui.bossTab = def.kind === 'project' ? 'projects' : 'tasks';
+  /* 两个独立标签：日常工作任务 →「👔 老板派活」；求职项目作品集 →「🎯 入职项目」 */
+  if(def.kind === 'project'){ ui.view = 'career'; }
+  else { ui.view = 'boss'; ui.bossTab = 'tasks'; }
   ui.bossTask = id;
   const rec = simRec(id);
   if(rec.status === 'todo'){ rec.status = 'doing'; rec.updatedAt = Date.now(); touchSim(); }
-  renderBoss();
+  renderTabs(); renderBoss();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if(!rec.messages.length && !bossBusy.taskId) bossOpen(id);
 }
@@ -2159,7 +2162,7 @@ function renderBossList(kind){
   const s = getSim();
   let html = '';
   if(kind === 'project') html += bossRoadmapHtml();
-  else html += '<div class="boss-note" style="margin-top:14px">这是老板按「入职 0–90 天」给你派的 <b>' + all.filter(function(t){ return t.kind !== 'project'; }).length + ' 张日常工作任务卡</b>：每通过一张解锁下一张。点开任务卡，老板会像真实职场一样连发几条消息把活派给你（配一张派工单：派发人、期望完成、交付物、验收标准）；写完交付物提交给老板审核打分，也可以随时找同事沟通。<br><button class="btn sm" type="button" data-action="boss-tab" data-tab="projects" style="margin-top:6px">🎯 应聘实习 / 正式入职要做的项目任务（P0–P5）→</button></div>';
+  else html += '<div class="boss-note" style="margin-top:14px">这是老板按「入职 0–90 天」给你派的 <b>' + all.filter(function(t){ return t.kind !== 'project'; }).length + ' 张日常工作任务卡</b>：模拟真实工作流程——每通过一张解锁下一张。点开任务卡，老板会像真实职场一样连发几条消息把活派给你（配一张派工单：派发人、期望完成、交付物、验收标准）；写完交付物提交给老板审核打分，也可以随时找同事沟通。<br><span class="hint">💡 这是「工作流程模拟」；想要拿实习 / 正式入职要做的<b>项目作品集</b>，在顶部的「🎯 入职项目」标签里。</span><br><button class="btn sm" type="button" data-action="goto-view" data-view="career" style="margin-top:6px">🎯 去「入职项目」：应聘实习 / 正式入职要做的项目（P0–P5）→</button></div>';
   (SIM.stages || []).forEach(function(st){
     const items = (kind === 'project') ? all.filter(function(t){ return t.kind === 'project' && t.stage === st.n; }) : all.filter(function(t){ return t.kind !== 'project' && t.stage === st.n; });
     if(!items.length) return;
@@ -2248,7 +2251,7 @@ function renderBossDetail(id){
     h += '<div class="boss-stage-head" style="margin-top:4px"><h3>📊 老板的评分</h3><span class="muted">最近一次提交' + (rec.attempts.length > 1 ? '（共提交 ' + rec.attempts.length + ' 次）' : '') + '</span></div>' + gradeCardHtml(lastGrade, lastAttempt);
     const nextId = simNextTask(id);
     h += '<div class="boss-row">';
-    if(lastGrade.pass && nextId && simUnlocked(nextId)) h += '<button class="btn primary" type="button" data-action="boss-open" data-id="' + esc(nextId) + '">下一张：' + esc(nextId) + ' · ' + esc(simTaskDef(nextId).title) + ' →</button>';
+    if(lastGrade.pass && nextId && simUnlocked(nextId)) h += '<button class="btn primary" type="button" data-action="boss-open" data-id="' + esc(nextId) + '">' + (def.kind === 'project' ? '下一个项目：' : '下一张：') + esc(nextId) + ' · ' + esc(simTaskDef(nextId).title) + ' →</button>';
     if(lastGrade.pass) h += '<button class="btn" type="button" data-action="boss-back">返回列表</button>';
     if(!lastGrade.pass) h += '<span class="hint">按点评改完上面的草稿，再点「提交给老板审核」。</span>';
     h += '</div>';
@@ -2270,10 +2273,9 @@ function bossKitHtml(){
     '<p>老板信任度从 60 起，随每次评分增减（0–100）；能力雷达取每个已评分任务最近一次各维得分的平均。</p>' +
     '<h4 style="margin-top:12px">怎么玩</h4>' +
     '<ul class="blist">' +
-      '<li><b>老板派活</b>：26 张日常任务卡，按入职 0–90 天顺序解锁（设置里可开自由模式）。</li>' +
-      '<li><b>项目任务</b>：P0–P5 六个老板派给你做的项目，从易到难（拆解 → 小工具 → RAG → Agent → 完整闭环 → 差异化加分），做完能直接写进简历和作品集。</li>' +
-      '<li>点开任务卡 → 老板会连发几条消息把活派给你（像真实职场一样说清要做什么、什么时候要、什么算过关），下面附一张派工单 → 写完交付物提交给老板审核打分；也可以随时找同事沟通（老板 / 带教 / 算法 / 研发 / 运营…）。</li>' +
-      '<li>不通过就按点评改完再交；通过后解锁下一个。进度会跟着「同步」保存到云端。</li>' +
+      '<li><b>👔 老板派活（顶部标签）= 模拟工作流程</b>：26 张日常工作任务卡 T01–T26，按入职 0–90 天顺序解锁（设置里可开自由模式）。点开任务卡 → 老板会连发几条消息把活派给你（说清要做什么、什么时候要、什么算过关），下面附一张派工单 → 写完交付物提交给老板审核打分；也可以随时找同事沟通（老板 / 带教 / 算法 / 研发 / 运营…）。</li>' +
+      '<li><b>🎯 入职项目（顶部另一个标签）= 为了拿到实习 / 正式入职要做的项目作品集</b>：P0–P5 六个项目，从易到难（拆解 → 小工具 → RAG → Agent → 完整闭环 → 差异化加分）。通过的项目就是你的简历项目和作品集：P0–P2 攒够可投实习，P3–P5 做完可投校招 / 正式岗。</li>' +
+      '<li>不通过就按点评改完再交；通过后解锁下一个。两个模块的进度都会跟着「同步」保存到云端。</li>' +
     '</ul>' +
   '</div>';
 }
@@ -2302,30 +2304,57 @@ function renderBoss(){
   if(bossStatus.state === 'unknown' && !bossStatusCalling){ setTimeout(function(){ checkBossStatus(false); }, 0); }
   const s = getSim();
   const radar = simRadar();
-  const total = allSimTasks().length;
-  const passed = allSimTasks().filter(function(t){ return simStatus(t.id) === 'passed'; }).length;
-  let html = '<section class="boss-hero">' +
-    '<div class="boss-hero-top"><div class="boss-ava" aria-hidden="true">👔</div><div><h2>老板派活 · 职场模拟</h2><div class="boss-sub">学伴科技 · 你是刚入职的 AI 产品经理新人；老板和 NPC 由 Claude 扮演，按真实工作节奏给你下发任务和要做的项目</div></div></div>' +
-    '<div class="boss-hero-stats">' +
-      '<div class="boss-stat"><b>' + passed + ' / ' + total + '</b><span>已完成 / 全部任务（含 6 个项目）</span></div>' +
-      '<div class="boss-stat"><b>' + Math.round(s.trust) + '</b><span>老板信任度（60 起步，0–100）</span></div>' +
-      '<div class="boss-stat"><b>' + (radar.n ? radar.avgTotal : '—') + (radar.n ? '<span style="font-size:12px"> / 20</span>' : '') + '</b><span>已评分任务平均分（' + radar.n + ' 个）</span></div>' +
-    '</div>' +
-    '<div class="boss-radar">' + BOSS_DIMS.map(function(d){ const v = radar.avg[d.k] || 0; return '<div class="rd"><span>' + d.k + ' ' + d.n + '</span><b>' + (radar.n ? v.toFixed(1) : '—') + '</b><i><em style="width:' + Math.round(v / 4 * 100) + '%"></em></i></div>'; }).join('') + '</div>' +
-    '<div class="boss-conn" id="bossConn">' + bossConnHtml() + '</div>' +
-  '</section>';
-  const sub = [ ['tasks', '老板派活'], ['projects', '项目任务'], ['kit', '入职礼包'], ['settings', '设置'] ];
-  html += '<div class="boss-subnav">' + sub.map(function(t){ return '<button class="fchip' + (ui.bossTab === t[0] ? ' on' : '') + '" type="button" data-action="boss-tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
-  if((ui.bossTab === 'tasks' || ui.bossTab === 'projects') && ui.bossTask && simTaskDef(ui.bossTask)){
-    html += renderBossDetail(ui.bossTask);
-  } else if(ui.bossTab === 'projects'){
-    html += renderBossList('project');
-  } else if(ui.bossTab === 'kit'){
-    html += bossKitHtml();
-  } else if(ui.bossTab === 'settings'){
-    html += bossSettingsHtml();
+  const all = allSimTasks();
+  const tasks = all.filter(function(t){ return t.kind !== 'project'; });
+  const projs = all.filter(function(t){ return t.kind === 'project'; });
+  const isCareer = ui.view === 'career';
+  let html = '';
+  if(isCareer){
+    /* ===== 🎯 入职项目：为了应聘实习 / 正式入职要做的项目作品集 ===== */
+    const pDone = projs.filter(function(t){ return simStatus(t.id) === 'passed'; }).length;
+    const internIds = BOSS_TRACKS[0].ids, fullIds = BOSS_TRACKS[1].ids;
+    const iDone = internIds.filter(function(id){ return simStatus(id) === 'passed'; }).length;
+    const fDone = fullIds.filter(function(id){ return simStatus(id) === 'passed'; }).length;
+    html += '<section class="boss-hero">' +
+      '<div class="boss-hero-top"><div class="boss-ava" aria-hidden="true">🎯</div><div><h2>入职项目 · 求职作品集</h2><div class="boss-sub">学伴科技 · 为了应聘实习 / 正式入职要拿得出手的项目（P0–P5）：老板按真实职场立项派给你、审核打分；通过的项目就是你的简历项目和作品集</div></div></div>' +
+      '<div class="boss-hero-stats">' +
+        '<div class="boss-stat"><b>' + pDone + ' / ' + projs.length + '</b><span>已完成项目 / 全部项目（P0–P5）</span></div>' +
+        '<div class="boss-stat"><b>' + iDone + ' / ' + internIds.length + '</b><span>🎒 应聘实习线：P0 · P1 · P2</span></div>' +
+        '<div class="boss-stat"><b>' + fDone + ' / ' + fullIds.length + '</b><span>💼 校招 / 正式入职线：P3 · P4 · P5</span></div>' +
+      '</div>' +
+      '<div class="boss-conn" id="bossConn">' + bossConnHtml() + '</div>' +
+    '</section>';
+    const cur = ui.bossTask && simTaskDef(ui.bossTask);
+    if(cur && cur.kind === 'project'){
+      html += renderBossDetail(ui.bossTask);
+    } else {
+      html += renderBossList('project');
+    }
   } else {
-    html += renderBossList('task');
+    /* ===== 👔 老板派活：模拟真实工作流程（日常任务卡 T01–T26） ===== */
+    const tDone = tasks.filter(function(t){ return simStatus(t.id) === 'passed'; }).length;
+    html += '<section class="boss-hero">' +
+      '<div class="boss-hero-top"><div class="boss-ava" aria-hidden="true">👔</div><div><h2>老板派活 · 工作流程模拟</h2><div class="boss-sub">学伴科技 · 你是刚入职的 AI 产品经理新人；老板和同事由 Claude 扮演，按真实工作流程给你派活、催进度、开会追问、让你交东西并打分</div></div></div>' +
+      '<div class="boss-hero-stats">' +
+        '<div class="boss-stat"><b>' + tDone + ' / ' + tasks.length + '</b><span>已完成 / 全部工作任务卡（T01–T' + tasks.length + '）</span></div>' +
+        '<div class="boss-stat"><b>' + Math.round(s.trust) + '</b><span>老板信任度（60 起步，0–100）</span></div>' +
+        '<div class="boss-stat"><b>' + (radar.n ? radar.avgTotal : '—') + (radar.n ? '<span style="font-size:12px"> / 20</span>' : '') + '</b><span>已评分平均分（' + radar.n + ' 个）</span></div>' +
+      '</div>' +
+      '<div class="boss-radar">' + BOSS_DIMS.map(function(d){ const v = radar.avg[d.k] || 0; return '<div class="rd"><span>' + d.k + ' ' + d.n + '</span><b>' + (radar.n ? v.toFixed(1) : '—') + '</b><i><em style="width:' + Math.round(v / 4 * 100) + '%"></em></i></div>'; }).join('') + '</div>' +
+      '<div class="boss-conn" id="bossConn">' + bossConnHtml() + '</div>' +
+    '</section>';
+    const sub = [ ['tasks', '工作任务'], ['kit', '入职礼包'], ['settings', '设置'] ];
+    html += '<div class="boss-subnav">' + sub.map(function(t){ return '<button class="fchip' + (ui.bossTab === t[0] ? ' on' : '') + '" type="button" data-action="boss-tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    const cur = ui.bossTask && simTaskDef(ui.bossTask);
+    if(ui.bossTab === 'tasks' && cur && cur.kind !== 'project'){
+      html += renderBossDetail(ui.bossTask);
+    } else if(ui.bossTab === 'kit'){
+      html += bossKitHtml();
+    } else if(ui.bossTab === 'settings'){
+      html += bossSettingsHtml();
+    } else {
+      html += renderBossList('task');
+    }
   }
   root.innerHTML = html;
 }
@@ -2339,7 +2368,7 @@ function renderView(){
   else if(ui.view === 'terms') renderTerms();
   else if(ui.view === 'prompts') renderPrompts();
   else if(ui.view === 'weeks') renderWeeks();
-  else if(ui.view === 'boss') renderBoss();
+  else if(ui.view === 'boss' || ui.view === 'career') renderBoss();
 }
 function renderTabs(){
   $$('#tabs .tab').forEach(function(b){
@@ -2451,7 +2480,9 @@ function doExportMd(){
 $('#tabs').addEventListener('click', function(e){
   const b = e.target.closest('.tab');
   if(!b) return;
-  ui.view = b.dataset.view;
+  const nv = b.dataset.view;
+  if(nv !== ui.view) ui.bossTask = null;
+  ui.view = nv;
   renderTabs();
   renderView();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2463,6 +2494,7 @@ $('#view').addEventListener('click', function(e){
   if(btn.tagName === 'A') e.preventDefault();
   const a = btn.dataset.action;
   if(a === 'boss-tab'){ ui.bossTab = btn.dataset.tab; ui.bossTask = null; renderBoss(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if(a === 'goto-view'){ ui.view = btn.dataset.view; ui.bossTask = null; renderTabs(); renderView(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if(a === 'boss-open'){ openBossTask(btn.dataset.id); return; }
   if(a === 'boss-back'){ ui.bossTask = null; renderBoss(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if(a === 'boss-submit'){ bossSubmit(btn.dataset.id); return; }
@@ -2499,7 +2531,7 @@ $('#view').addEventListener('click', function(e){
     renderBoss(); checkBossStatus(true); return;
   }
   if(a === 'boss-reset'){
-    if(!confirm('重置「老板派活」的全部进度（任务状态、评分、对话、信任度）？学习笔记不受影响。')) return;
+    if(!confirm('重置「老板派活 / 入职项目」的全部进度（任务与项目状态、评分、对话、信任度）？学习笔记不受影响。')) return;
     db.sim = null; getSim(); touchSim(); ui.bossTask = null;
     renderOverview(); renderBoss(); toast('已重置老板派活进度'); return;
   }

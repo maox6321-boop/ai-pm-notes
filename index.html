@@ -1179,6 +1179,11 @@ function showCopyDialog(text, title){
   d.addEventListener('click', function(e){ if(e.target === d || e.target.dataset.close) d.remove(); });
 }
 function download(filename, text, mime){
+  /* 安卓 App（WebView）桥接：交给原生接口保存到手机「下载」文件夹 */
+  const host = window.AndroidHost;
+  if(host && typeof host.saveText === 'function'){
+    try{ const msg = host.saveText(String(filename), String(text), String(mime || 'text/plain')); if(msg){ toast(msg); return; } }catch(e){}
+  }
   const blob = new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
